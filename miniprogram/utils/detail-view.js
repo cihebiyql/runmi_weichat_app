@@ -10,17 +10,17 @@ const DEFAULT_SECTION_KEYS = [
 const DEFAULT_ACTIONS = [
   {
     actionKey: 'admission',
-    label: '立即报名',
+    label: '\u67e5\u770b\u6211\u7684\u5165\u573a',
     url: '/pages/admission/admission'
   },
   {
     actionKey: 'guide',
-    label: '查看入场指南',
+    label: '\u67e5\u770b\u5927\u4f1a\u6307\u5357',
     url: '/pages/guide/guide'
   },
   {
     actionKey: 'welfare',
-    label: '查看福利说明',
+    label: '\u67e5\u770b\u798f\u5229\u9886\u53d6',
     url: '/pages/welfare/welfare'
   }
 ];
@@ -30,9 +30,11 @@ function normalizeText(value) {
 }
 
 function cloneList(value) {
-  return Array.isArray(value) ? value.map((item) => (item && typeof item === 'object'
-    ? JSON.parse(JSON.stringify(item))
-    : item)) : [];
+  return Array.isArray(value)
+    ? value.map((item) => (item && typeof item === 'object'
+      ? JSON.parse(JSON.stringify(item))
+      : item))
+    : [];
 }
 
 function normalizeAction(item = {}, index = 0) {
@@ -43,51 +45,13 @@ function normalizeAction(item = {}, index = 0) {
   };
 }
 
-function normalizeListItem(item = {}, index = 0, keyPrefix) {
-  return {
-    ...item,
-    [keyPrefix]: normalizeText(item[keyPrefix]) || `${keyPrefix}-${index + 1}`
-  };
-}
-
-function normalizeHero(hero = {}, actions = []) {
-  const normalizedHero = hero && typeof hero === 'object' ? hero : {};
-  const normalizedActions = actions.length > 0 ? actions : DEFAULT_ACTIONS;
-
-  return {
-    eyebrow: normalizeText(normalizedHero.eyebrow),
-    title: normalizeText(normalizedHero.title),
-    quote: normalizeText(normalizedHero.quote),
-    lead: normalizeText(normalizedHero.lead),
-    metadata: Array.isArray(normalizedHero.metadata)
-      ? normalizedHero.metadata.map((item, index) => ({
-        label: normalizeText(item && item.label),
-        value: normalizeText(item && item.value),
-        metaKey: normalizeText(item && item.metaKey) || `meta-${index + 1}`
-      }))
-      : [],
-    primaryAction: normalizedActions[0] || null,
-    secondaryAction: normalizedActions[1] || null
-  };
-}
-
-function normalizeSpeaker(speaker = {}) {
-  const normalizedSpeaker = speaker && typeof speaker === 'object' ? speaker : {};
-
-  return {
-    name: normalizeText(normalizedSpeaker.name),
-    role: normalizeText(normalizedSpeaker.role)
-  };
-}
-
-function normalizeCards(cards = [], keyPrefix) {
+function normalizeCards(cards = [], keyField, fallbackPrefix) {
   return cloneList(cards).map((item, index) => {
     const normalizedItem = item && typeof item === 'object' ? item : {};
-    const keyField = `${keyPrefix}Key`;
 
     return {
       ...normalizedItem,
-      [keyField]: normalizeText(normalizedItem[keyField]) || `${keyPrefix}-${index + 1}`,
+      [keyField]: normalizeText(normalizedItem[keyField]) || `${fallbackPrefix}-${index + 1}`,
       title: normalizeText(normalizedItem.title),
       description: normalizeText(normalizedItem.description)
     };
@@ -117,18 +81,62 @@ function normalizeInfoCards(cards = []) {
   });
 }
 
-function normalizeAgenda(items = []) {
-  return cloneList(items).map((item, index) => {
-    const normalizedItem = item && typeof item === 'object' ? item : {};
+function normalizeSpeaker(speaker = {}) {
+  const normalizedSpeaker = speaker && typeof speaker === 'object' ? speaker : {};
 
-    return {
-      ...normalizedItem,
-      agendaKey: normalizeText(normalizedItem.agendaKey) || `agenda-${index + 1}`,
-      time: normalizeText(normalizedItem.time),
-      title: normalizeText(normalizedItem.title),
-      note: normalizeText(normalizedItem.note)
-    };
-  });
+  return {
+    name: normalizeText(normalizedSpeaker.name),
+    role: normalizeText(normalizedSpeaker.role),
+    summary: normalizeText(normalizedSpeaker.summary),
+    imageUrl: normalizeText(normalizedSpeaker.imageUrl)
+  };
+}
+
+function normalizeHero(hero = {}, actions = []) {
+  const normalizedHero = hero && typeof hero === 'object' ? hero : {};
+  const normalizedActions = actions.length > 0 ? actions : DEFAULT_ACTIONS;
+
+  return {
+    eyebrow: normalizeText(normalizedHero.eyebrow),
+    title: normalizeText(normalizedHero.title),
+    quote: normalizeText(normalizedHero.quote),
+    lead: normalizeText(normalizedHero.lead),
+    metadata: Array.isArray(normalizedHero.metadata)
+      ? normalizedHero.metadata.map((item, index) => ({
+        label: normalizeText(item && item.label),
+        value: normalizeText(item && item.value),
+        metaKey: normalizeText(item && item.metaKey) || `meta-${index + 1}`
+      }))
+      : [],
+    primaryAction: normalizedActions[0] || null,
+    secondaryAction: normalizedActions[1] || null
+  };
+}
+
+function normalizeAgenda(agenda = {}) {
+  const normalizedAgenda = agenda && typeof agenda === 'object' && !Array.isArray(agenda)
+    ? agenda
+    : {};
+  const sourceItems = Array.isArray(normalizedAgenda.items)
+    ? normalizedAgenda.items
+    : Array.isArray(agenda)
+      ? agenda
+      : [];
+
+  return {
+    mode: normalizeText(normalizedAgenda.mode) || 'timeline',
+    items: cloneList(sourceItems).map((item, index) => {
+      const normalizedItem = item && typeof item === 'object' ? item : {};
+
+      return {
+        ...normalizedItem,
+        agendaKey: normalizeText(normalizedItem.agendaKey) || `agenda-${index + 1}`,
+        time: normalizeText(normalizedItem.time),
+        title: normalizeText(normalizedItem.title),
+        note: normalizeText(normalizedItem.note)
+      };
+    })
+  };
 }
 
 function buildMidyearDetailViewModel(payload = {}) {
@@ -138,7 +146,7 @@ function buildMidyearDetailViewModel(payload = {}) {
 
   const hero = normalizeHero(content.hero, actions);
   const speaker = normalizeSpeaker(content.speaker);
-  const valueCards = normalizeCards(content.valueCards, 'valueKey');
+  const valueCards = normalizeCards(content.valueCards, 'valueKey', 'value-card');
   const infoCards = normalizeInfoCards(content.infoCards);
   const agenda = normalizeAgenda(content.agenda);
   const sectionData = {
@@ -151,7 +159,7 @@ function buildMidyearDetailViewModel(payload = {}) {
   };
 
   return {
-    title: normalizeText(content.title) || '进化的力量',
+    title: normalizeText(content.title) || '\u8fdb\u5316\u7684\u529b\u91cf',
     sectionKeys: DEFAULT_SECTION_KEYS.slice(),
     hero,
     speaker,

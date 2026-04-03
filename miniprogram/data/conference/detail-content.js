@@ -12,7 +12,9 @@ const detailContent = {
   },
   speaker: {
     name: '刘润',
-    role: '润米咨询创始人、企业战略咨询顾问'
+    role: '润米咨询创始人、企业战略咨询顾问',
+    summary: '润米咨询创始人、企业战略咨询顾问',
+    imageUrl: ''
   },
   valueCards: [
     {
@@ -92,31 +94,34 @@ const detailContent = {
       ]
     }
   ],
-  agenda: [
-    { time: '08:00-09:00', title: '签到' },
-    { time: '09:00-10:30', title: '第一篇章：智能落地' },
-    { time: '10:30-10:45', title: '中场休息' },
-    { time: '10:45-12:00', title: '第二篇章：出海落地' },
-    { time: '12:00-14:00', title: '午间休息 / 用餐' },
-    { time: '14:00-15:30', title: '第三篇章：政策落地' },
-    { time: '15:30-15:45', title: '中场休息' },
-    { time: '15:45-17:00', title: '第四篇章：落地方法' },
-    { time: '18:00-21:00', title: '私享会（尊享席位）' }
-  ],
+  agenda: {
+    mode: 'timeline',
+    items: [
+      { time: '08:00-09:00', title: '签到' },
+      { time: '09:00-10:30', title: '第一篇章：智能落地' },
+      { time: '10:30-10:45', title: '中场休息' },
+      { time: '10:45-12:00', title: '第二篇章：出海落地' },
+      { time: '12:00-14:00', title: '午间休息 / 用餐' },
+      { time: '14:00-15:30', title: '第三篇章：政策落地' },
+      { time: '15:30-15:45', title: '中场休息' },
+      { time: '15:45-17:00', title: '第四篇章：落地方法' },
+      { time: '18:00-21:00', title: '私享会（尊享席位）', note: '最终内容以实际呈现为准' }
+    ]
+  },
   actions: [
     {
       actionKey: 'admission',
-      label: '立即报名',
+      label: '查看我的入场',
       url: '/pages/admission/admission'
     },
     {
       actionKey: 'guide',
-      label: '查看入场指南',
+      label: '查看大会指南',
       url: '/pages/guide/guide'
     },
     {
       actionKey: 'welfare',
-      label: '查看福利说明',
+      label: '查看福利领取',
       url: '/pages/welfare/welfare'
     }
   ]

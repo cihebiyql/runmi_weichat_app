@@ -9,7 +9,9 @@ const {
 test('buildMidyearDetailViewModel exposes the stable midyear detail page contract', () => {
   const model = buildMidyearDetailViewModel(detailContent);
 
-  assert.equal(model.title, '进化的力量');
+  assert.equal(model.title, '\u8fdb\u5316\u7684\u529b\u91cf');
+  assert.equal(model.valueCards[0].valueKey, 'smart-loop');
+  assert.equal(model.agenda.mode, 'timeline');
   assert.deepEqual(model.sectionKeys, [
     'hero',
     'speaker',
@@ -19,6 +21,14 @@ test('buildMidyearDetailViewModel exposes the stable midyear detail page contrac
     'actions'
   ]);
   assert.equal(model.hero.primaryAction.url, '/pages/admission/admission');
+  assert.deepEqual(
+    model.actions.map((item) => item.label),
+    [
+      '\u67e5\u770b\u6211\u7684\u5165\u573a',
+      '\u67e5\u770b\u5927\u4f1a\u6307\u5357',
+      '\u67e5\u770b\u798f\u5229\u9886\u53d6'
+    ]
+  );
   assert.deepEqual(
     model.actions.map((item) => item.url),
     [
