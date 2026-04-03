@@ -1,0 +1,45 @@
+<view class="midyear-hub-page">
+  <view class="hub-hero">
+    <text class="hub-eyebrow">LIU RUN MIDYEAR COURSE</text>
+    <text class="hub-title">{{title}}</text>
+    <text class="hub-subtitle">{{subtitle}}</text>
+  </view>
+
+  <view
+    class="hub-primary-card"
+    hover-class="hub-card-hover"
+    hover-stay-time="80"
+    bindtap="onTapPrimaryEntry"
+  >
+    <view class="hub-step">01</view>
+    <view class="hub-card-body">
+      <text class="hub-card-title">{{primaryEntry.title}}</text>
+      <text class="hub-card-desc">{{primaryEntry.description}}</text>
+      <view class="hub-card-cta">
+        <text>{{primaryEntry.ctaText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="hub-secondary-grid">
+    <view
+      wx:for="{{secondaryEntries}}"
+      wx:for-item="item"
+      wx:key="key"
+      class="hub-secondary-card"
+      hover-class="hub-card-hover"
+      hover-stay-time="80"
+      bindtap="onTapSecondaryEntry"
+      data-url="{{item.url}}"
+    >
+      <view class="hub-step">{{index + 2}}</view>
+      <view class="hub-card-body">
+        <text class="hub-card-title">{{item.title}}</text>
+        <text class="hub-card-desc">{{item.description}}</text>
+        <view class="hub-card-cta">
+          <text>{{item.ctaText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

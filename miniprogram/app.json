@@ -1,0 +1,41 @@
+{
+  "entryPagePath": "pages/timeline/timeline",
+  "pages": [
+    "pages/timeline/timeline",
+    "pages/liurun/liurun",
+    "pages/member/member",
+    "pages/auth/auth",
+    "pages/webview/webview",
+    "pages/admission/admission",
+    "pages/guide/guide",
+    "pages/welfare/welfare",
+    "pages/midyear-hub/midyear-hub"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "刘润朋友圈",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F2F2F2"
+  },
+  "style": "v2",
+  "tabBar": {
+    "custom": true,
+    "color": "#7A7A7A",
+    "selectedColor": "#07C160",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      {
+        "pagePath": "pages/timeline/timeline",
+        "text": "朋友圈"
+      },
+      {
+        "pagePath": "pages/liurun/liurun",
+        "text": "知识红包"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {}
+}

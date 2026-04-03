@@ -1,0 +1,51 @@
+{
+  "envId": "cloud1-2g03b7kc5ac8bbb8",
+  "functionRoot": "./cloudfunctions",
+  "functions": [
+    {
+      "name": "comments",
+      "runtime": "Nodejs18.15",
+      "handler": "index.main",
+      "timeout": 15,
+      "installDependency": false
+    },
+    {
+      "name": "posts",
+      "runtime": "Nodejs18.15",
+      "handler": "index.main",
+      "timeout": 15,
+      "installDependency": false
+    },
+    {
+      "name": "config",
+      "runtime": "Nodejs18.15",
+      "handler": "index.main",
+      "timeout": 15,
+      "installDependency": true
+    },
+    {
+      "name": "admin",
+      "runtime": "Nodejs18.15",
+      "handler": "index.main",
+      "timeout": 15,
+      "installDependency": true
+    },
+    {
+      "name": "users",
+      "runtime": "Nodejs18.15",
+      "handler": "index.main",
+      "timeout": 15,
+      "installDependency": true
+    }
+  ],
+  "ai": {
+    "agents": {
+      "codex": {
+        "type": "cloudbase",
+        "provider": "kimi-exp",
+        "model": "kimi-k2-instruct-local"
+      }
+    },
+    "defaultAgent": "{{env.AI_DEFAULT_AGENT}}"
+  }
+}

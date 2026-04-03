@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "刘润朋友圈",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F2F2F2",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "cover": "/components/cover/cover",
+    "post-item": "/components/post-item/post-item"
+  }
+}

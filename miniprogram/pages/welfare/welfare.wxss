@@ -1,0 +1,67 @@
+.welfare-page {
+  min-height: 100vh;
+  padding: 28rpx;
+  box-sizing: border-box;
+  background: #f5f6f7;
+}
+
+.hero-card,
+.welfare-card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06);
+}
+
+.welfare-card {
+  margin-top: 24rpx;
+}
+
+.hero-title {
+  display: block;
+  font-size: 38rpx;
+  font-weight: 600;
+  color: #111111;
+}
+
+.hero-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #7a7a7a;
+}
+
+.welfare-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111111;
+}
+
+.welfare-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #666666;
+}
+
+.claim-btn {
+  margin-top: 20rpx;
+  border-radius: 12rpx;
+  background: #f59b23;
+  color: #ffffff;
+  font-size: 28rpx;
+}
+
+.claim-btn[disabled] {
+  background: #f0f2f4;
+  color: #999999;
+}
+
+.error-text {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  color: #d9534f;
+}

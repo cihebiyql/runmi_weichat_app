@@ -1,0 +1,251 @@
+<view class="admin-page">
+  <view wx:if="{{editing}}" class="admin-section edit-panel">
+    <view class="section-header">
+      <text class="section-title">编辑朋友圈</text>
+      <view class="section-actions">
+        <view class="action-btn" bindtap="onCancelEdit">关闭</view>
+      </view>
+    </view>
+
+    <view wx:if="{{editLoading}}" class="loading-text">加载中...</view>
+
+    <view wx:if="{{!editLoading}}">
+      <textarea
+        class="content-input"
+        placeholder="修改内容..."
+        value="{{editContent}}"
+        maxlength="800"
+        bindinput="onEditContentInput"
+        auto-height
+      ></textarea>
+
+      <view class="images-toolbar">
+        <view class="image-add" bindtap="onEditAddImage">
+          <text class="image-add-text">添加图片</text>
+          <text class="image-add-sub">最多 9 张</text>
+        </view>
+        <view class="image-count">当前 {{editImages.length}} 张</view>
+      </view>
+
+      <view wx:if="{{editImages.length > 0}}" class="image-preview-grid edit-image-grid">
+        <view
+          wx:for="{{editImages}}"
+          wx:for-item="img"
+          wx:key="index"
+          class="image-preview-item edit-image-item {{draggingIndex === index ? 'dragging' : ''}} {{dragOverIndex === index ? 'drag-over' : ''}}"
+          data-index="{{index}}"
+          bindlongpress="onEditDragStart"
+          catchtouchmove="onEditDragMove"
+          bindtouchend="onEditDragEnd"
+          bindtouchcancel="onEditDragEnd"
+        >
+          <image class="image-preview" src="{{img.preview || img.value}}" mode="aspectFill"></image>
+          <view class="image-order">
+            <view class="image-order-btn" data-index="{{index}}" data-direction="up" bindtap="onEditMoveImage">上移</view>
+            <view class="image-order-btn" data-index="{{index}}" data-direction="down" bindtap="onEditMoveImage">下移</view>
+            <view class="image-order-btn" data-index="{{index}}" bindtap="onEditReplaceImage">替换</view>
+          </view>
+          <view class="image-remove" data-index="{{index}}" bindtap="onEditRemoveImage">删除</view>
+        </view>
+      </view>
+
+      <view class="submit-bar">
+        <view class="submit-btn {{editSaving ? 'disabled' : ''}}" bindtap="onSaveEdit">
+          {{editSaving ? '保存中...' : '保存修改'}}
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="admin-section">
+    <view class="section-header">
+      <text class="section-title">发布新朋友圈</text>
+      <view class="section-actions">
+        <view class="action-btn" bindtap="onRefresh">刷新</view>
+      </view>
+    </view>
+
+    <textarea
+      class="content-input"
+      placeholder="写点什么..."
+      value="{{content}}"
+      maxlength="500"
+      bindinput="onContentInput"
+      auto-height
+    ></textarea>
+
+    <view class="images-toolbar">
+      <view class="image-add" bindtap="onChooseImage">
+        <text class="image-add-text">添加图片</text>
+        <text class="image-add-sub">最多 9 张</text>
+      </view>
+      <view class="image-count">已选 {{localImages.length}} 张</view>
+    </view>
+
+    <view wx:if="{{localImages.length > 0}}" class="image-preview-grid">
+      <view wx:for="{{localImages}}" wx:for-item="img" wx:key="index" class="image-preview-item">
+        <image class="image-preview" src="{{img}}" mode="aspectFill"></image>
+        <view class="image-remove" data-index="{{index}}" bindtap="onRemoveImage">删除</view>
+      </view>
+    </view>
+
+    <view class="submit-bar">
+      <view class="submit-btn {{uploading ? 'disabled' : ''}}" bindtap="onSubmit">
+        {{uploading ? '发布中...' : '发布朋友圈'}}
+      </view>
+    </view>
+  </view>
+
+  <view class="admin-section">
+    <view class="section-header">
+      <text class="section-title">模块与入口</text>
+      <view class="section-actions">
+        <view class="action-btn" bindtap="onReloadConfig">刷新</view>
+      </view>
+    </view>
+
+    <view wx:if="{{configLoading}}" class="loading-text">配置加载中...</view>
+
+    <view wx:if="{{!configLoading}}">
+      <view class="config-row">
+        <text class="config-label">默认首页</text>
+        <picker
+          mode="selector"
+          range="{{homeTabOptions}}"
+          range-key="label"
+          value="{{homeTabIndex}}"
+          bindchange="onHomeTabChange"
+        >
+          <view class="picker-value">{{homeTabOptions[homeTabIndex].label}}</view>
+        </picker>
+      </view>
+
+      <view class="config-row">
+        <text class="config-label">显示管理入口</text>
+        <switch checked="{{appConfig.adminEntry}}" bindchange="onToggleAdminEntry" />
+      </view>
+
+      <view class="config-row config-row-wrap">
+        <text class="config-label">模块开关</text>
+        <view class="module-switches">
+          <label class="switch-item">
+            <switch checked="{{appConfig.modules.timeline}}" data-key="timeline" bindchange="onToggleModule" />
+            <text>朋友圈</text>
+          </label>
+          <label class="switch-item">
+            <switch checked="{{appConfig.modules.chat}}" data-key="chat" bindchange="onToggleModule" />
+            <text>AI</text>
+          </label>
+          <label class="switch-item">
+            <switch checked="{{appConfig.modules.member}}" data-key="member" bindchange="onToggleModule" />
+            <text>会员</text>
+          </label>
+        </view>
+      </view>
+
+      <view class="config-row">
+        <text class="config-label">AI 启用</text>
+        <switch checked="{{appConfig.ai.enabled}}" bindchange="onToggleAiEnabled" />
+      </view>
+
+      <view class="config-field">
+        <text class="config-label">系统提示词</text>
+        <textarea
+          class="config-textarea"
+          value="{{appConfig.ai.systemPrompt}}"
+          data-key="systemPrompt"
+          bindinput="onAiInput"
+          placeholder="在此填写系统提示词"
+          maxlength="2000"
+          auto-height
+        ></textarea>
+      </view>
+
+      <view class="config-field">
+        <text class="config-label">API 地址</text>
+        <input
+          class="config-input"
+          value="{{appConfig.ai.apiBase}}"
+          data-key="apiBase"
+          bindinput="onAiInput"
+          placeholder="https://api.example.com"
+        />
+      </view>
+
+      <view class="config-field">
+        <text class="config-label">模型名称</text>
+        <input
+          class="config-input"
+          value="{{appConfig.ai.model}}"
+          data-key="model"
+          bindinput="onAiInput"
+          placeholder="模型标识"
+        />
+      </view>
+
+      <view class="config-field">
+        <text class="config-label">温度</text>
+        <input
+          class="config-input"
+          type="digit"
+          value="{{appConfig.ai.temperature}}"
+          data-key="temperature"
+          bindinput="onAiInput"
+          placeholder="0.1 - 1.0"
+        />
+      </view>
+
+      <view class="submit-bar">
+        <view class="submit-btn {{configSaving ? 'disabled' : ''}}" bindtap="onSaveConfig">
+          {{configSaving ? '保存中...' : '保存配置'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="admin-section">
+    <view class="section-header">
+      <text class="section-title">内容管理</text>
+      <text class="section-sub">共 {{posts.length}} 条</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+
+    <view wx:for="{{posts}}" wx:for-item="post" wx:key="id" class="post-card">
+      <view class="post-meta">
+        <text class="post-time">{{post.displayTime}}</text>
+        <text class="post-count">图片 {{post.imageCount}} · 赞 {{post.likeCount}} · 评 {{post.commentCount}}</text>
+        <text wx:if="{{post.isPinned}}" class="post-pin">置顶</text>
+      </view>
+      <text class="post-content">{{post.content}}</text>
+
+      <view wx:if="{{post.likeNames.length > 0}}" class="post-likes">
+        <text class="post-likes-label">点赞：</text>
+        <text class="post-likes-text">{{post.likeNames}}</text>
+      </view>
+
+      <view class="post-actions">
+        <view class="action-btn" data-id="{{post.id}}" bindtap="onToggleComments">
+          {{expandedPostId === post.id ? '收起评论' : '查看评论'}}
+        </view>
+        <view class="action-btn" data-id="{{post.id}}" bindtap="onEditPost">编辑</view>
+        <view class="action-btn" data-id="{{post.id}}" bindtap="onTogglePin">{{post.isPinned ? '取消置顶' : '置顶'}}</view>
+        <view class="action-btn" data-id="{{post.id}}" bindtap="onClearLikes">清空点赞</view>
+        <view class="action-btn action-danger" data-id="{{post.id}}" bindtap="onDeletePost">删除朋友圈</view>
+      </view>
+
+      <view wx:if="{{expandedPostId === post.id}}" class="comments-panel">
+        <view wx:if="{{commentsMap[post.id] && commentsMap[post.id].length > 0}}">
+          <view wx:for="{{commentsMap[post.id]}}" wx:for-item="comment" wx:key="index" class="comment-row">
+            <view class="comment-body">
+              <text class="comment-user">{{comment.user}}</text>
+              <text class="comment-colon">:</text>
+              <text class="comment-text">{{comment.text}}</text>
+            </view>
+            <view class="comment-delete" data-id="{{comment.id}}" data-post-id="{{post.id}}" bindtap="onDeleteComment">删除</view>
+          </view>
+        </view>
+        <view wx:else class="comment-empty">暂无评论</view>
+      </view>
+    </view>
+  </view>
+</view>

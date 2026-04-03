@@ -1,0 +1,12 @@
+<view class="cover-container">
+  <image class="cover-bg" src="{{backgroundImage}}" mode="aspectFill"></image>
+  <view class="cover-gradient"></view>
+
+  <view class="cover-user">
+    <text class="cover-name">{{nickname}}</text>
+    <image class="cover-avatar" src="{{avatar}}" mode="aspectFill"></image>
+  </view>
+</view>
+<view class="cover-signature-row">
+  <text class="cover-signature">{{signatureDisplay || signature}}</text>
+</view>

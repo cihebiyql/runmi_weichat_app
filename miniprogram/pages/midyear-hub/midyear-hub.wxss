@@ -1,0 +1,123 @@
+.midyear-hub-page {
+  min-height: 100vh;
+  padding: 32rpx 28rpx 48rpx;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top left, rgba(255, 195, 108, 0.24), transparent 34%),
+    radial-gradient(circle at 90% 18%, rgba(255, 255, 255, 0.24), transparent 28%),
+    linear-gradient(180deg, #1f5cff 0%, #2f71ff 34%, #f5f7fb 34%, #f5f7fb 100%);
+}
+
+.hub-hero {
+  padding: 28rpx 24rpx 32rpx;
+  color: #ffffff;
+}
+
+.hub-eyebrow {
+  display: block;
+  font-size: 22rpx;
+  letter-spacing: 3rpx;
+  font-weight: 700;
+  opacity: 0.88;
+}
+
+.hub-title {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 44rpx;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.hub-subtitle {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.hub-primary-card,
+.hub-secondary-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  gap: 20rpx;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 28rpx;
+  padding: 28rpx;
+  box-shadow: 0 18rpx 48rpx rgba(20, 49, 116, 0.16);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hub-primary-card {
+  margin: 0 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.6);
+}
+
+.hub-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20rpx;
+  margin: 24rpx 24rpx 0;
+}
+
+.hub-secondary-card {
+  min-height: 220rpx;
+  flex-direction: column;
+}
+
+.hub-step {
+  width: 58rpx;
+  height: 58rpx;
+  flex-shrink: 0;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #1f5cff;
+  background: linear-gradient(180deg, rgba(31, 92, 255, 0.12), rgba(31, 92, 255, 0.04));
+}
+
+.hub-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-card-title {
+  display: block;
+  font-size: 32rpx;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #111827;
+}
+
+.hub-card-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6b7280;
+}
+
+.hub-card-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18rpx;
+  padding: 14rpx 20rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #1f5cff, #64a0ff);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.hub-card-hover {
+  transform: translateY(-4rpx);
+  box-shadow: 0 22rpx 56rpx rgba(20, 49, 116, 0.22);
+}
+

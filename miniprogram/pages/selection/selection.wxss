@@ -1,0 +1,149 @@
+.selection-container {
+  min-height: 100vh;
+  background: #F7F8FA;
+  padding-bottom: 30rpx;
+}
+
+/* 搜索栏 */
+.search-section {
+  background: #FFFFFF;
+  padding: 20rpx 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.search-box {
+  background: #F7F8FA;
+  border-radius: 40rpx;
+  padding: 20rpx 30rpx;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 16rpx;
+}
+
+.search-text {
+  color: #999999;
+  font-size: 28rpx;
+}
+
+/* 分类标签 */
+.category-section {
+  background: #FFFFFF;
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
+}
+
+.category-scroll {
+  white-space: nowrap;
+  padding: 0 30rpx;
+}
+
+.category-item {
+  display: inline-block;
+  padding: 12rpx 32rpx;
+  margin-right: 20rpx;
+  border-radius: 30rpx;
+  background: #F7F8FA;
+  color: #666666;
+  font-size: 28rpx;
+}
+
+.category-item.active {
+  background: linear-gradient(308deg, #DE3F4F 0%, #FE6373 100%);
+  color: #FFFFFF;
+}
+
+/* 商品网格 */
+.product-grid {
+  padding: 0 30rpx;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.product-card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.card-image {
+  width: 100%;
+  height: 340rpx;
+}
+
+.card-content {
+  padding: 20rpx;
+  position: relative;
+}
+
+.product-title {
+  font-size: 28rpx;
+  color: #2F3437;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
+  height: 78rpx;
+  margin-bottom: 16rpx;
+}
+
+.product-tags {
+  display: flex;
+  gap: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.tag {
+  font-size: 20rpx;
+  color: #DE3F4F;
+  background: rgba(222, 63, 79, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: 4rpx;
+}
+
+.product-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.price-section {
+  display: flex;
+  align-items: baseline;
+}
+
+.price-symbol {
+  font-size: 24rpx;
+  color: #DE3F4F;
+  font-weight: bold;
+}
+
+.price-value {
+  font-size: 36rpx;
+  color: #DE3F4F;
+  font-weight: bold;
+  margin-left: 4rpx;
+}
+
+.sales-info {
+  font-size: 20rpx;
+  color: #999999;
+}
+
+.commission-badge {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  background: linear-gradient(308deg, #DE3F4F 0%, #FE6373 100%);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}

@@ -1,0 +1,87 @@
+.member-page {
+  min-height: 100vh;
+  background: #f5f6f7;
+  padding: 28rpx;
+}
+
+.module-disabled {
+  padding: 60rpx 24rpx;
+  text-align: center;
+  color: #7a7a7a;
+}
+
+.module-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.module-sub {
+  font-size: 24rpx;
+}
+
+.member-card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06);
+}
+
+.member-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111111;
+  display: block;
+}
+
+.member-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #888888;
+  display: block;
+}
+
+.member-list {
+  margin-top: 24rpx;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.member-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #07c160;
+  margin-right: 12rpx;
+}
+
+.member-actions {
+  margin-top: 28rpx;
+}
+
+.member-btn {
+  background: #07c160;
+  color: #ffffff;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+}
+
+.member-btn.disabled {
+  background: #c8c8c8;
+}
+
+.member-tip {
+  margin-top: 24rpx;
+  font-size: 24rpx;
+  color: #999999;
+  text-align: center;
+}

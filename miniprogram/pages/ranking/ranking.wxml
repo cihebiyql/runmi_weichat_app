@@ -1,0 +1,55 @@
+<view class="ranking-container">
+  <!-- 榜单类型切换 -->
+  <view class="ranking-tabs">
+    <view class="tab-item {{activeTab === item.id ? 'active' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="id"
+          bindtap="onTabChange"
+          data-id="{{item.id}}">
+      <text class="tab-text">{{item.name}}</text>
+      <view class="tab-indicator" wx:if="{{activeTab === item.id}}"></view>
+    </view>
+  </view>
+
+  <!-- 排行榜列表 -->
+  <view class="ranking-list">
+    <!-- 前三名特殊样式 -->
+    <view class="top-three">
+      <view class="top-item" wx:for="{{topThree}}" wx:key="rank" data-id="{{item.id}}" bindtap="onUserTap">
+        <view class="rank-badge rank-{{item.rank}}">
+          <text class="rank-number">{{item.rank}}</text>
+        </view>
+        <image class="user-avatar-large" src="{{item.avatar}}" mode="aspectFill"></image>
+        <text class="user-name">{{item.name}}</text>
+        <view class="stats-box">
+          <view class="stat-row">
+            <text class="stat-label">销售额</text>
+            <text class="stat-value">￥{{item.sales}}</text>
+          </view>
+          <view class="stat-row">
+            <text class="stat-label">佣金</text>
+            <text class="stat-value primary">￥{{item.commission}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 其他排名 -->
+    <view class="other-rankings">
+      <view class="ranking-item" wx:for="{{otherRankings}}" wx:key="rank" data-id="{{item.id}}" bindtap="onUserTap">
+        <view class="rank-number-circle">
+          <text>{{item.rank}}</text>
+        </view>
+        <image class="user-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+        <view class="user-info">
+          <text class="user-name">{{item.name}}</text>
+          <text class="user-desc">销售额 ￥{{item.sales}}</text>
+        </view>
+        <view class="commission-amount">
+          <text class="label">佣金</text>
+          <text class="value">￥{{item.commission}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

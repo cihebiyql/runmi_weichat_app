@@ -1,0 +1,146 @@
+<view class="detail-container">
+  <!-- 动态详情卡片 -->
+  <view class="post-detail">
+    <!-- 用户信息 -->
+    <view class="post-header">
+      <image class="avatar rounded-full" src="{{post.avatar}}" mode="aspectFill"></image>
+      <view class="user-info">
+        <text class="username">{{post.username}}</text>
+        <text class="post-time text-secondary">{{post.time}}</text>
+      </view>
+      <view class="follow-btn">
+        <text>+ 关注</text>
+      </view>
+    </view>
+
+    <!-- 动态内容 -->
+    <view class="post-content">
+      <text class="post-text">{{post.content}}</text>
+      
+      <!-- 图片展示 -->
+      <view wx:if="{{post.images && post.images.length > 0}}" class="post-images">
+        <image 
+          wx:for="{{post.images}}" 
+          wx:for-item="img" 
+          wx:for-index="imgIdx"
+          wx:key="imgIdx"
+          class="post-image rounded" 
+          src="{{img}}" 
+          mode="widthFix"
+          bindtap="onPreviewImage"
+          data-urls="{{post.images}}"
+          data-current="{{img}}"
+        ></image>
+      </view>
+
+      <!-- 链接卡片 -->
+      <view wx:if="{{post.link}}" class="link-card" bindtap="onLinkTap">
+        <image class="link-cover rounded" src="{{post.link.cover}}" mode="aspectFill"></image>
+        <view class="link-info">
+          <text class="link-title">{{post.link.title}}</text>
+          <text class="link-desc text-secondary">{{post.link.desc}}</text>
+        </view>
+        <image class="link-arrow" src="https://img.icons8.com/ios/50/999999/right--v1.png"></image>
+      </view>
+
+      <!-- 位置信息 -->
+      <view wx:if="{{post.location}}" class="location-tag">
+        <image class="location-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/marker--v1.png"></image>
+        <text>{{post.location}}</text>
+      </view>
+    </view>
+
+    <!-- 互动数据 -->
+    <view class="post-stats">
+      <view class="stat-item">
+        <image class="stat-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/like--v1.png"></image>
+        <text>{{post.likes}} 人点赞</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <image class="stat-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/speech-bubble--v1.png"></image>
+        <text>{{comments.length}} 条评论</text>
+      </view>
+    </view>
+
+    <!-- 操作栏 -->
+    <view class="action-bar">
+      <view class="action-item" bindtap="onLikeTap">
+        <image class="action-icon" src="{{post.isLiked ? 'https://img.icons8.com/ios-filled/50/FF6B9D/like--v1.png' : 'https://img.icons8.com/ios/50/999999/like--v1.png'}}"></image>
+        <text class="{{post.isLiked ? 'text-primary' : 'text-secondary'}}">点赞</text>
+      </view>
+      <view class="action-item" bindtap="onFocusComment">
+        <image class="action-icon" src="https://img.icons8.com/ios/50/999999/speech-bubble--v1.png"></image>
+        <text class="text-secondary">评论</text>
+      </view>
+      <view class="action-item" bindtap="onShare">
+        <image class="action-icon" src="https://img.icons8.com/ios/50/999999/share--v1.png"></image>
+        <text class="text-secondary">分享</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 评论区域 -->
+  <view class="comments-section">
+    <view class="comments-header">
+      <text class="section-title">全部评论 ({{comments.length}})</text>
+    </view>
+
+    <!-- 评论列表 -->
+    <view class="comments-list">
+      <view wx:for="{{comments}}" wx:key="id" class="comment-item">
+        <image class="comment-avatar rounded-full" src="{{item.avatar}}" mode="aspectFill"></image>
+        <view class="comment-content">
+          <view class="comment-header">
+            <text class="comment-username">{{item.username}}</text>
+            <text class="comment-time text-secondary">{{item.time}}</text>
+          </view>
+          <text class="comment-text">{{item.content}}</text>
+          
+          <!-- 回复列表 -->
+          <view wx:if="{{item.replies && item.replies.length > 0}}" class="replies-list">
+            <view wx:for="{{item.replies}}" wx:for-item="reply" wx:key="id" class="reply-item">
+              <text class="reply-username">{{reply.username}}</text>
+              <text wx:if="{{reply.replyTo}}" class="reply-to text-secondary"> 回复 {{reply.replyTo}}</text>
+              <text class="reply-text">: {{reply.content}}</text>
+            </view>
+          </view>
+
+          <view class="comment-actions">
+            <view class="comment-action" bindtap="onCommentLike" data-id="{{item.id}}">
+              <image class="comment-action-icon" src="{{item.isLiked ? 'https://img.icons8.com/ios-filled/50/FF6B9D/like--v1.png' : 'https://img.icons8.com/ios/50/CCCCCC/like--v1.png'}}"></image>
+              <text class="comment-action-text {{item.isLiked ? 'text-primary' : 'text-secondary'}}">{{item.likes > 0 ? item.likes : ''}}</text>
+            </view>
+            <view class="comment-action" bindtap="onReply" data-id="{{item.id}}" data-username="{{item.username}}">
+              <image class="comment-action-icon" src="https://img.icons8.com/ios/50/CCCCCC/speech-bubble--v1.png"></image>
+              <text class="comment-action-text text-secondary">回复</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{comments.length === 0}}" class="empty-comments">
+      <image class="empty-icon" src="https://img.icons8.com/ios/100/CCCCCC/speech-bubble--v1.png"></image>
+      <text class="empty-text text-secondary">暂无评论,快来抢沙发吧~</text>
+    </view>
+  </view>
+
+  <!-- 底部评论输入栏 -->
+  <view class="comment-input-bar">
+    <image class="input-avatar rounded-full" src="{{userAvatar}}" mode="aspectFill"></image>
+    <input 
+      class="comment-input" 
+      placeholder="{{replyTo ? '回复 ' + replyTo : '说点什么...'}}"
+      placeholder-class="input-placeholder"
+      value="{{commentContent}}"
+      bindinput="onCommentInput"
+      bindconfirm="onSendComment"
+      focus="{{focusComment}}"
+    />
+    <view class="send-btn {{commentContent.length > 0 ? 'active' : ''}}" bindtap="onSendComment">
+      <text>发送</text>
+    </view>
+  </view>
+</view>

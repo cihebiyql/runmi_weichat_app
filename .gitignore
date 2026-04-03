@@ -1,0 +1,10 @@
+
+# Environment variables
+.env.local
+
+# Local temp and build artifacts
+tmp_cloudbase_build/
+.tmp_cloudbase_build/
+tmp_upload_test/
+.tmp_comments_deploy_*/
+.tmp_weibo_auto_import/

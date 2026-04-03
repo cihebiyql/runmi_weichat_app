@@ -1,0 +1,6 @@
+<view class="redpacket-page">
+  <view class="notice-card">
+    <text class="notice-title">知识红包内容已下线</text>
+    <text class="notice-desc">根据平台审核要求，页面中的图片内容已移除。</text>
+  </view>
+</view>

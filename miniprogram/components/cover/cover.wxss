@@ -1,0 +1,63 @@
+.cover-container {
+  position: relative;
+  width: 100%;
+  height: 430rpx;
+  overflow: visible;
+}
+
+.cover-bg {
+  width: 100%;
+  height: 100%;
+}
+
+.cover-gradient {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 180rpx;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2));
+}
+
+.cover-user {
+  position: absolute;
+  right: 24rpx;
+  bottom: -38rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  z-index: 3;
+}
+
+.cover-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1;
+  margin-top: 15rpx;
+  margin-bottom: 0;
+  text-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.45);
+}
+
+.cover-avatar {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 10rpx;
+  border: 3rpx solid #ffffff;
+  box-shadow: 0 6rpx 12rpx rgba(0, 0, 0, 0.18);
+}
+
+.cover-signature-row {
+  padding: 42rpx 24rpx 10rpx;
+  background-color: #ffffff;
+  text-align: right;
+  min-height: 112rpx;
+}
+
+.cover-signature {
+  display: block;
+  font-size: 28rpx;
+  color: #8b8b8b;
+  line-height: 1.55;
+  white-space: pre-line;
+}

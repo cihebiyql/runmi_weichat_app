@@ -1,0 +1,260 @@
+.publish-container {
+  background-color: var(--bg-color);
+  min-height: 100vh;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 40rpx);
+}
+
+/* 顶部操作栏 */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #FFFFFF;
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.cancel-btn, .publish-btn {
+  font-size: 30rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 40rpx;
+}
+
+.cancel-btn {
+  color: #999999;
+}
+
+.publish-btn {
+  color: #CCCCCC;
+  background-color: #F5F5F5;
+  transition: all 0.3s ease;
+}
+
+.publish-btn.active {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  box-shadow: 0 4rpx 12rpx var(--shadow-light);
+}
+
+.title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+/* 内容输入区 */
+.content-section {
+  background-color: #FFFFFF;
+  padding: 32rpx;
+  margin-bottom: 20rpx;
+}
+
+.content-input {
+  width: 100%;
+  min-height: 300rpx;
+  font-size: 32rpx;
+  line-height: 1.6;
+  color: var(--text-color);
+}
+
+.placeholder {
+  color: #CCCCCC;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 24rpx;
+  margin-top: 16rpx;
+}
+
+/* 通用区块样式 */
+.upload-section, .link-section, .visibility-section, .location-section {
+  background-color: #FFFFFF;
+  padding: 32rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.title-icon {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 12rpx;
+}
+
+.section-title text {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+/* 图片上传 */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.image-item {
+  position: relative;
+  width: 100%;
+  padding-bottom: 100%;
+}
+
+.preview-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.delete-btn {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  width: 48rpx;
+  height: 48rpx;
+  background-color: var(--secondary-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.2);
+}
+
+.delete-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.upload-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-color);
+  border: 2rpx dashed var(--border-color);
+  border-radius: 16rpx;
+  padding-bottom: 100%;
+  position: relative;
+}
+
+.upload-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -70%);
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.upload-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  font-size: 24rpx;
+  white-space: nowrap;
+}
+
+.upload-tip {
+  font-size: 24rpx;
+  margin-top: 16rpx;
+}
+
+/* 链接添加 */
+.add-link-btn, .add-location-btn {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background-color: var(--bg-color);
+  border-radius: 16rpx;
+  border: 2rpx dashed var(--border-color);
+}
+
+.add-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 12rpx;
+}
+
+.link-preview, .location-preview {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background-color: var(--bg-color);
+  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.link-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-color);
+}
+
+.remove-link, .remove-location {
+  margin-left: 16rpx;
+}
+
+.remove-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* 可见性设置 */
+.visibility-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.visibility-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background-color: var(--bg-color);
+  border-radius: 16rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.visibility-item.active {
+  background-color: #FFF5F7;
+  border-color: var(--primary-color);
+}
+
+.option-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 16rpx;
+}
+
+.option-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-color);
+}
+
+.check-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* 位置信息 */
+.location-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 12rpx;
+}
+
+.location-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-color);
+}

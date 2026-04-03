@@ -1,0 +1,65 @@
+<view class="admission-page">
+  <view class="hero-card">
+    <text class="hero-title">我的入场</text>
+    <text class="hero-sub">仅在进入本页时触发手机号识别</text>
+  </view>
+
+  <view class="lookup-card">
+    <button
+      class="lookup-btn"
+      open-type="getPhoneNumber"
+      bindgetphonenumber="onGetPhoneNumber"
+      loading="{{loading}}"
+    >
+      微信手机号一键查询
+    </button>
+
+    <view class="manual-box">
+      <input
+        class="manual-input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入报名手机号"
+        value="{{phoneInput}}"
+        bindinput="onPhoneInput"
+      />
+      <button class="manual-btn" bindtap="onManualLookup" loading="{{loading}}">
+        手动查询
+      </button>
+    </view>
+
+    <text wx:if="{{errorMessage}}" class="error-text">{{errorMessage}}</text>
+  </view>
+
+  <view wx:if="{{viewModel.state === 'single'}}" class="result-card">
+    <text wx:if="{{viewModel.phoneLabel}}" class="phone-label">{{viewModel.phoneLabel}}</text>
+    <text class="result-title">{{viewModel.primaryCard.title}}</text>
+    <text class="result-name">{{viewModel.primaryCard.name}}</text>
+    <view class="result-row">
+      <text class="result-label">座位号：</text>
+      <text class="result-value">{{viewModel.primaryCard.seatNo ? viewModel.primaryCard.seatNo : '现场核验'}}</text>
+    </view>
+    <text class="result-remark">{{viewModel.primaryCard.remark}}</text>
+  </view>
+
+  <view wx:elif="{{viewModel.state === 'multiple'}}" class="result-card">
+    <text wx:if="{{viewModel.phoneLabel}}" class="phone-label">{{viewModel.phoneLabel}}</text>
+    <text class="result-title">请确认你的入场身份：</text>
+    <view class="result-list">
+      <view wx:for="{{viewModel.cards}}" wx:key="index" class="result-item">
+        <view class="result-item-head">
+          <text class="result-item-title">{{item.title}}</text>
+          <text class="result-item-tag">{{item.sourceLabel}}</text>
+        </view>
+        <text class="result-item-seat">座位号：{{item.seatNo ? item.seatNo : '现场核验'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{viewModel.state === 'empty'}}" class="result-card">
+    <text wx:if="{{viewModel.phoneLabel}}" class="phone-label">{{viewModel.phoneLabel}}</text>
+    <text class="result-title">{{viewModel.emptyMessage}}</text>
+    <text wx:if="{{viewModel.fallback.label}}" class="result-name">{{viewModel.fallback.label}}</text>
+    <text class="result-remark">{{viewModel.fallback.hint}}</text>
+  </view>
+</view>

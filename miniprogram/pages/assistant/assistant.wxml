@@ -1,0 +1,66 @@
+<view class="assistant-container">
+  <!-- 日期筛选 -->
+  <view class="date-filter">
+    <scroll-view class="filter-scroll" scroll-x>
+      <view class="filter-item {{activeFilter === item.id ? 'active' : ''}}" 
+            wx:for="{{filters}}" 
+            wx:key="id"
+            bindtap="onFilterChange"
+            data-id="{{item.id}}">
+        <text>{{item.name}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 统计数据 -->
+  <view class="stats-container">
+    <view class="stats-grid">
+      <view class="stat-item" wx:for="{{stats}}" wx:key="label">
+        <text class="stat-label">{{item.label}}</text>
+        <text class="stat-value">{{item.value}}</text>
+        <text class="stat-unit" wx:if="{{item.unit}}">{{item.unit}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="order-section">
+    <view class="order-list">
+      <view class="order-item" wx:for="{{orders}}" wx:key="id">
+        <view class="order-header">
+          <image class="user-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+          <view class="order-info">
+            <text class="user-name">{{item.userName}}</text>
+            <text class="order-time">{{item.time}}</text>
+          </view>
+          <view class="order-status {{item.status === 'paid' ? 'status-paid' : 'status-unpaid'}}">
+            <text>{{item.statusText}}</text>
+          </view>
+        </view>
+        
+        <view class="order-content">
+          <image class="product-thumb" src="{{item.productImage}}" mode="aspectFill"></image>
+          <view class="product-detail">
+            <text class="product-name">{{item.productName}}</text>
+            <view class="order-footer">
+              <view class="price-info">
+                <text class="label">付款金额</text>
+                <view class="amount">
+                  <text class="symbol">￥</text>
+                  <text class="value">{{item.amount}}</text>
+                </view>
+              </view>
+              <view class="commission-info">
+                <text class="label">提成比 {{item.commissionRate}}%</text>
+                <view class="income">
+                  <text class="label">收入</text>
+                  <text class="value">￥{{item.income}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

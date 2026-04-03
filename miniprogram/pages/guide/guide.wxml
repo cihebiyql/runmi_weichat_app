@@ -1,0 +1,27 @@
+<view class="guide-page">
+  <view class="hero-card">
+    <text class="guide-title">{{viewModel.title}}</text>
+    <text class="guide-subtitle">{{viewModel.subtitle}}</text>
+  </view>
+
+  <text wx:if="{{errorMessage}}" class="error-text">{{errorMessage}}</text>
+
+  <view wx:if="{{viewModel.blocks.length}}" class="faq-card">
+    <view
+      wx:for="{{viewModel.blocks}}"
+      wx:for-item="item"
+      wx:key="blockKey"
+      class="faq-block"
+    >
+      <text wx:if="{{item.type === 'text'}}" class="faq-text">{{item.text}}</text>
+      <image
+        wx:elif="{{item.type === 'image'}}"
+        class="faq-image"
+        mode="widthFix"
+        src="{{item.src}}"
+        data-current="{{item.previewSrc}}"
+        bindtap="onPreviewImage"
+      />
+    </view>
+  </view>
+</view>

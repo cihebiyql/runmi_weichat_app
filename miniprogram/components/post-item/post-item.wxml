@@ -1,0 +1,124 @@
+<view class="post-item">
+  <image class="post-avatar" src="{{postData.avatar || defaultAvatar}}" mode="aspectFill"></image>
+
+  <view class="post-main">
+    <view wx:if="{{showActions}}" class="action-mask" bindtap="onHideActions"></view>
+    <view class="post-title-row">
+      <text class="post-nickname">{{postData.nickname || '岛友'}}</text>
+      <text wx:if="{{postData.isPinned}}" class="post-pin">置顶</text>
+    </view>
+
+    <view class="post-content">
+      <text class="post-content-text {{contentCollapsed ? 'collapsed' : ''}}">{{contentDisplay}}</text>
+      <text wx:if="{{showMore}}" class="post-more" bindtap="onToggleContent">{{contentCollapsed ? '展开' : '收起'}}</text>
+    </view>
+
+    <view wx:if="{{imageUrls.length > 0}}" class="post-images {{imageUrls.length === 1 ? 'grid-1' : (imageUrls.length === 2 || imageUrls.length === 4) ? 'grid-2' : 'grid-3'}}">
+      <view
+        wx:for="{{imageUrls}}"
+        wx:key="index"
+        wx:for-item="img"
+        wx:for-index="imgIdx"
+        class="post-image-box {{imageUrls.length === 1 ? 'single' : 'multi'}}"
+      >
+        <image
+          class="post-image {{imageUrls.length === 1 ? 'single' : 'multi'}}"
+          src="{{img}}"
+          mode="{{imageUrls.length === 1 ? 'widthFix' : 'aspectFill'}}"
+          bindtap="onPreviewImage"
+          data-urls="{{imageUrls}}"
+          data-current="{{img}}"
+          lazy-load
+        ></image>
+      </view>
+    </view>
+
+    <view wx:if="{{videoUrl}}" class="post-video-wrap">
+      <video
+        class="post-video"
+        src="{{videoUrl}}"
+        controls
+        show-center-play-btn
+        object-fit="contain"
+        binderror="onVideoError"
+      ></video>
+    </view>
+
+    <view class="post-meta">
+      <text class="post-time">{{relativeTime}}</text>
+      <text class="post-location" bindtap="onTapLocation">{{locationText}}</text>
+      <view class="post-actions">
+        <view class="action-trigger" bindtap="onToggleActions">··</view>
+        <view wx:if="{{showActions}}" class="action-popover">
+          <view class="action-item" bindtap="onToggleLike">
+            <image class="action-icon-img" src="/assets/like-white.png" mode="aspectFit"></image>
+            <text>{{liked ? '取消赞' : '赞'}}</text>
+          </view>
+          <view class="action-divider"></view>
+          <view class="action-item" bindtap="onFocusComment">
+            <image class="action-icon-img" src="/assets/comment-white.png" mode="aspectFit"></image>
+            <text>评论</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{likesList.length > 0 || commentsList.length > 0}}" class="interaction-wrapper">
+      <view wx:if="{{likesList.length > 0}}" class="likes-section" bindtap="onToggleLike">
+        <view class="likes-body">
+          <view wx:if="{{likesAvatars.length > 0}}" class="likes-avatars">
+            <image
+              wx:for="{{likesAvatars}}"
+              wx:key="index"
+              wx:for-item="item"
+              class="like-avatar"
+              src="{{item.avatarUrl}}"
+              mode="aspectFill"
+            ></image>
+          </view>
+          <text class="likes-text">
+            <text wx:for="{{likesList}}" wx:key="*this" class="like-name">{{item}}<text wx:if="{{index < likesList.length - 1}}" class="like-separator">、</text></text>
+          </text>
+        </view>
+      </view>
+
+      <view wx:if="{{likesList.length > 0 && commentsList.length > 0}}" class="interaction-divider"></view>
+
+      <view wx:if="{{commentsList.length > 0}}" class="comments-section" bindtap="onFocusComment">
+        <view class="comments-row">
+          <view class="comments-list">
+            <view
+              wx:for="{{commentsList}}"
+              wx:key="index"
+              class="comment-item"
+              data-index="{{index}}"
+              catchlongpress="onCommentLongPress"
+            >
+              <text class="comment-user">{{item.user}}</text>
+              <text class="comment-colon">: </text>
+              <text class="comment-text">{{item.text}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="comment-input">
+      <input
+        class="comment-input-field"
+        type="text"
+        placeholder="写评论…"
+        value="{{commentInput}}"
+        focus="{{commentFocus}}"
+        bindinput="onCommentInput"
+        bindfocus="onCommentFocus"
+        confirm-type="send"
+        bindconfirm="onSendComment"
+        maxlength="200"
+      />
+      <view class="comment-actions">
+        <view class="comment-send {{canSend ? '' : 'disabled'}}" bindtap="onSendComment">发送</view>
+      </view>
+    </view>
+  </view>
+</view>

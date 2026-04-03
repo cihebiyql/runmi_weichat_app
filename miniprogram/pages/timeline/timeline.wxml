@@ -1,0 +1,58 @@
+<view class="timeline-page">
+  <cover
+    backgroundImage="{{coverData.backgroundImage}}"
+    avatar="{{coverData.avatar}}"
+    nickname="{{coverData.nickname}}"
+    signature="{{coverData.signature}}"
+  ></cover>
+
+  <view class="midyear-entry-wrap">
+    <view class="midyear-entry-card" bindtap="onOpenMidyearHub">
+      <view class="midyear-entry-copy">
+        <text class="midyear-entry-title">{{midyearEntry.title}}</text>
+        <text class="midyear-entry-subtitle">{{midyearEntry.subtitle}}</text>
+      </view>
+      <view class="midyear-entry-cta">
+        <text class="midyear-entry-cta-text">{{midyearEntry.ctaText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{moduleEnabled}}" class="posts-surface">
+    <view class="posts-container">
+      <block wx:for="{{postsList}}" wx:key="id">
+        <post-item postData="{{item}}"></post-item>
+      </block>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="load-more">
+      <text>加载更多...</text>
+    </view>
+    <view wx:elif="{{!hasMore && postsList.length > 0}}" class="load-more load-more-done">
+      <text>没有更多了</text>
+    </view>
+  </view>
+
+  <view wx:else class="module-disabled">
+    <text class="module-title">朋友圈暂未开放</text>
+    <text class="module-sub">请在管理台启用「朋友圈」模块</text>
+  </view>
+
+  <view wx:if="{{loading && moduleEnabled}}" class="loading-container">
+    <view class="loading-skeleton">
+      <view class="skeleton-item" wx:for="{{[1,2,3]}}" wx:key="*this"></view>
+    </view>
+  </view>
+
+  <view
+    class="island-fab"
+    bindtap="onOpenLiurunMiniApp"
+    hover-class="island-fab-hover"
+    hover-stay-time="80"
+  >
+    <view class="island-fab-chip">
+      <view class="island-fab-dot"></view>
+      <text class="island-fab-text">加入进化岛</text>
+    </view>
+  </view>
+</view>

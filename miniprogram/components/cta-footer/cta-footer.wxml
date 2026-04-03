@@ -1,0 +1,21 @@
+<view class="cta-footer">
+  <view class="cta-container">
+    <!-- 老用户按钮 -->
+    <view 
+      class="cta-btn cta-btn-primary" 
+      bindtap="onOldUserClick"
+      hover-class="cta-btn-hover"
+    >
+      <text>老岛民(归队8折)</text>
+    </view>
+
+    <!-- 新用户按钮 -->
+    <view 
+      class="cta-btn cta-btn-secondary"
+      bindtap="onNewUserClick"
+      hover-class="cta-btn-hover"
+    >
+      <text>新岛民(立即登岛)</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,26 @@
+<view class="welfare-page">
+  <view class="hero-card">
+    <text class="hero-title">{{viewModel.title}}</text>
+    <text class="hero-sub">试学、资料、企微承接入口统一在这里处理</text>
+  </view>
+
+  <text wx:if="{{errorMessage}}" class="error-text">{{errorMessage}}</text>
+
+  <view
+    wx:for="{{viewModel.items}}"
+    wx:key="welfareKey"
+    class="welfare-card"
+  >
+    <text class="welfare-title">{{item.title}}</text>
+    <text wx:if="{{item.description}}" class="welfare-desc">{{item.description}}</text>
+    <button
+      class="claim-btn"
+      data-key="{{item.welfareKey}}"
+      loading="{{item.isClaiming}}"
+      disabled="{{item.buttonDisabled || item.isClaiming}}"
+      bindtap="onTapClaim"
+    >
+      {{item.buttonText}}
+    </button>
+  </view>
+</view>

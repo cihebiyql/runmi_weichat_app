@@ -1,0 +1,116 @@
+<view class="publish-container">
+  <!-- 顶部操作栏 -->
+  <view class="header-bar">
+    <view class="cancel-btn" bindtap="onCancel">取消</view>
+    <view class="title">发布动态</view>
+    <view class="publish-btn {{canPublish ? 'active' : ''}}" bindtap="onPublish">发布</view>
+  </view>
+
+  <!-- 内容输入区 -->
+  <view class="content-section">
+    <textarea 
+      class="content-input" 
+      placeholder="分享你的生活..." 
+      placeholder-class="placeholder"
+      maxlength="500"
+      auto-height
+      value="{{content}}"
+      bindinput="onContentInput"
+    ></textarea>
+    <view class="char-count text-secondary">{{content.length}}/500</view>
+  </view>
+
+  <!-- 图片上传区域 -->
+  <view class="upload-section">
+    <view class="section-title">
+      <image class="title-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/image--v1.png"></image>
+      <text>添加图片</text>
+    </view>
+    
+    <view class="image-grid">
+      <block wx:for="{{images}}" wx:key="index">
+        <view class="image-item">
+          <image class="preview-image rounded" src="{{item}}" mode="aspectFill"></image>
+          <view class="delete-btn" bindtap="onDeleteImage" data-index="{{index}}">
+            <image class="delete-icon" src="https://img.icons8.com/ios-filled/50/FFFFFF/delete-sign--v1.png"></image>
+          </view>
+        </view>
+      </block>
+      
+      <view wx:if="{{images.length < 9}}" class="upload-btn" bindtap="onChooseImage">
+        <image class="upload-icon" src="https://img.icons8.com/ios/100/999999/plus-math--v1.png"></image>
+        <text class="upload-text text-secondary">添加图片</text>
+      </view>
+    </view>
+    
+    <view class="upload-tip text-secondary">最多上传9张图片</view>
+  </view>
+
+  <!-- 链接添加区域 -->
+  <view class="link-section">
+    <view class="section-title">
+      <image class="title-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/link--v1.png"></image>
+      <text>添加链接</text>
+    </view>
+    
+    <view wx:if="{{!link}}" class="add-link-btn" bindtap="onShowLinkInput">
+      <image class="add-icon" src="https://img.icons8.com/ios/50/999999/plus-math--v1.png"></image>
+      <text class="text-secondary">添加文章或链接</text>
+    </view>
+    
+    <view wx:else class="link-preview">
+      <input 
+        class="link-input" 
+        placeholder="请输入链接地址"
+        value="{{link}}"
+        bindinput="onLinkInput"
+      />
+      <view class="remove-link" bindtap="onRemoveLink">
+        <image class="remove-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/delete-sign--v1.png"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 可见性设置 -->
+  <view class="visibility-section">
+    <view class="section-title">
+      <image class="title-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/visible--v1.png"></image>
+      <text>谁可以看</text>
+    </view>
+    
+    <view class="visibility-options">
+      <view 
+        wx:for="{{visibilityOptions}}" 
+        wx:key="id"
+        class="visibility-item {{selectedVisibility === item.id ? 'active' : ''}}"
+        bindtap="onSelectVisibility"
+        data-id="{{item.id}}"
+      >
+        <image class="option-icon" src="{{item.icon}}"></image>
+        <text class="option-text">{{item.label}}</text>
+        <image wx:if="{{selectedVisibility === item.id}}" class="check-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/checkmark--v1.png"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 位置信息 -->
+  <view class="location-section">
+    <view class="section-title">
+      <image class="title-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/marker--v1.png"></image>
+      <text>添加位置</text>
+    </view>
+    
+    <view wx:if="{{!location}}" class="add-location-btn" bindtap="onChooseLocation">
+      <image class="add-icon" src="https://img.icons8.com/ios/50/999999/plus-math--v1.png"></image>
+      <text class="text-secondary">你在哪里?</text>
+    </view>
+    
+    <view wx:else class="location-preview">
+      <image class="location-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/marker--v1.png"></image>
+      <text class="location-text">{{location}}</text>
+      <view class="remove-location" bindtap="onRemoveLocation">
+        <image class="remove-icon" src="https://img.icons8.com/ios-filled/50/FF6B9D/delete-sign--v1.png"></image>
+      </view>
+    </view>
+  </view>
+</view>

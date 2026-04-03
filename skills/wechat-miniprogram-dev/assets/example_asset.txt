@@ -1,0 +1,20 @@
+﻿微信小程序原生最小脚手架
+
+目录结构:
+app.js
+app.json
+app.wxss
+pages/
+  index/
+    index.js
+    index.wxml
+    index.wxss
+    index.json
+
+app.json 示例:
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "首页"
+  }
+}

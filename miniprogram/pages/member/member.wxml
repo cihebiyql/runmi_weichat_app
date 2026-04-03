@@ -1,0 +1,36 @@
+<view class="member-page">
+  <view wx:if="{{!moduleEnabled || !memberEnabled}}" class="module-disabled">
+    <text class="module-title">{{disabledReason}}</text>
+    <text class="module-sub">请在管理台开启会员入口</text>
+  </view>
+
+  <view wx:else class="member-card">
+    <text class="member-title">进化岛会员权益</text>
+    <text class="member-sub">领取后可在后台同步权益与有效期</text>
+
+    <view class="member-list">
+      <view class="member-item">
+        <text class="member-dot"></text>
+        <text>每日精选内容与趋势解读</text>
+      </view>
+      <view class="member-item">
+        <text class="member-dot"></text>
+        <text>进化岛内部社群访问权限</text>
+      </view>
+      <view class="member-item">
+        <text class="member-dot"></text>
+        <text>专家直播与问答优先权</text>
+      </view>
+    </view>
+
+    <view class="member-actions">
+      <view class="member-btn {{claimed ? 'disabled' : ''}}" bindtap="onClaim">
+        {{claimed ? '已领取' : '立即领取'}}
+      </view>
+    </view>
+  </view>
+
+  <view class="member-tip">
+    入口与权益内容可由管理台配置调整
+  </view>
+</view>

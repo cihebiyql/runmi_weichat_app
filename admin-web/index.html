@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>进化岛朋友圈后台</title>
+  <link rel="stylesheet" href="styles.css?v=12" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div>
+        <h1>进化岛朋友圈后台</h1>
+        <p>用于维护朋友圈内容、互动展示、底部工具栏，以及刘润年中大课运营配置。</p>
+      </div>
+      <div class="header-actions">
+        <span id="loginStatus" class="muted"></span>
+        <button id="logoutBtn" class="ghost hidden">退出登录</button>
+      </div>
+    </header>
+
+    <section id="loginPanel" class="card">
+      <h2>账号登录</h2>
+      <div class="form-row">
+        <label>账号</label>
+        <input id="username" type="text" value="admin" placeholder="请输入账号" />
+      </div>
+      <div class="form-row">
+        <label>密码</label>
+        <input id="password" type="password" placeholder="请输入密码" />
+      </div>
+      <button id="loginBtn" class="primary">登录</button>
+      <p class="tip">默认账号：admin / admin123。首次登录后请尽快修改密码。</p>
+      <p id="loginError" class="error"></p>
+    </section>
+
+    <section id="adminPanel" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>发布朋友圈</h2>
+          <div class="form-row">
+            <label>作者</label>
+            <input id="postAuthor" type="text" value="刘润" />
+          </div>
+          <div class="form-row">
+            <label>发布时间（上海时间，可选）</label>
+            <input id="postDate" type="datetime-local" />
+          </div>
+          <div class="form-row">
+            <label>定位</label>
+            <input id="postLocation" type="text" value="进化岛商业社群" />
+          </div>
+          <div class="form-row">
+            <label>文案</label>
+            <textarea id="postContent" rows="5" placeholder="输入朋友圈文案"></textarea>
+          </div>
+          <div class="form-row">
+            <label>上传图片（可多选）</label>
+            <input id="postImageFiles" type="file" accept="image/*" multiple />
+            <div id="postImageFileList" class="file-list muted"></div>
+          </div>
+          <div class="form-row">
+            <label>上传视频（可选）</label>
+            <input id="postVideoFile" type="file" accept="video/*" />
+            <div id="postVideoFileList" class="file-list muted"></div>
+          </div>
+          <button id="createPost" class="primary">发布</button>
+          <span id="postStatus" class="muted"></span>
+        </div>
+
+        <div class="card">
+          <h2>底部工具栏配置</h2>
+          <div class="form-row">
+            <label>第一个按钮文案（朋友圈）</label>
+            <input id="tabFirstText" type="text" maxlength="12" />
+          </div>
+          <div class="form-row">
+            <label>第二个按钮文案</label>
+            <input id="tabSecondText" type="text" maxlength="12" />
+          </div>
+          <div class="form-row">
+            <label>第二个按钮跳转类型</label>
+            <select id="tabSecondType">
+              <option value="webview">网页链接（web-view）</option>
+              <option value="miniprogram">跳转其他小程序</option>
+              <option value="page">跳转本小程序页面</option>
+            </select>
+          </div>
+          <div class="form-row tab-target tab-target-webview">
+            <label>网页链接 URL</label>
+            <input id="tabSecondUrl" type="text" placeholder="https://..." />
+          </div>
+          <div class="form-row tab-target tab-target-miniprogram">
+            <label>目标小程序 AppID</label>
+            <input id="tabSecondAppId" type="text" placeholder="wx123..." />
+          </div>
+          <div class="form-row tab-target tab-target-miniprogram">
+            <label>目标小程序 Path（可选）</label>
+            <input id="tabSecondPath" type="text" placeholder="pages/index/index?foo=bar" />
+          </div>
+          <div class="form-row tab-target tab-target-page">
+            <label>本小程序页面路径</label>
+            <input id="tabSecondPagePath" type="text" placeholder="/pages/liurun/liurun" />
+          </div>
+          <div class="form-row">
+            <label>朋友圈背景图（云端）</label>
+            <input id="coverImageFile" type="file" accept="image/*" />
+            <div id="coverImageFileList" class="file-list muted"></div>
+          </div>
+          <div id="coverPreviewWrap" class="redpacket-preview cover-preview hidden">
+            <img id="coverPreview" alt="背景图预览" />
+          </div>
+          <button id="saveCoverConfig" class="ghost">保存朋友圈背景图</button>
+          <span id="coverStatus" class="muted"></span>
+          <div class="form-row">
+            <label>知识红包页面图片（单图）</label>
+            <input id="redPacketImageFile" type="file" accept="image/*" />
+            <div id="redPacketImageFileList" class="file-list muted"></div>
+          </div>
+          <div id="redPacketPreviewWrap" class="redpacket-preview hidden">
+            <img id="redPacketPreview" alt="知识红包预览" />
+          </div>
+          <button id="saveRedPacketConfig" class="ghost">保存知识红包页面图片</button>
+          <span id="redPacketStatus" class="muted"></span>
+          <button id="saveTabbarConfig" class="primary">保存工具栏配置</button>
+          <span id="tabbarStatus" class="muted"></span>
+          <p class="tip">背景图和知识红包图都会上传到云端，第二按钮跳转到本小程序页面时会读取这里的配置。</p>
+        </div>
+
+        <div class="card">
+          <h2>账户安全</h2>
+          <div class="form-row">
+            <label>旧密码</label>
+            <input id="oldPassword" type="password" />
+          </div>
+          <div class="form-row">
+            <label>新密码（至少 6 位）</label>
+            <input id="newPassword" type="password" />
+          </div>
+          <button id="changePassword" class="primary">修改密码</button>
+          <span id="passwordStatus" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>朋友圈列表</h2>
+          <button id="refreshPosts" class="ghost">刷新</button>
+        </div>
+        <div id="postList" class="post-list"></div>
+      </div>
+
+      <div id="conferenceConsole" class="card conference-card">
+        <div class="card-header">
+          <h2>刘润年中大课运营台</h2>
+          <div class="header-actions">
+            <span id="conferenceConsoleStatus" class="muted"></span>
+            <button id="conferenceRefreshBtn" class="ghost" type="button">刷新</button>
+          </div>
+        </div>
+
+        <div class="conference-grid">
+          <section class="form-block">
+            <h3>首页配置</h3>
+            <div class="form-row">
+              <label>主标题</label>
+              <input id="conferenceHeadline" type="text" />
+            </div>
+            <div class="form-row">
+              <label>摘要说明</label>
+              <textarea id="conferenceNoticeSummary" rows="3"></textarea>
+            </div>
+            <div class="form-row">
+              <label>服务联系人</label>
+              <input id="conferenceServiceContactName" type="text" />
+            </div>
+            <div class="form-row">
+              <label>服务提示</label>
+              <textarea id="conferenceServiceContactHint" rows="2"></textarea>
+            </div>
+
+            <div class="conference-subgrid">
+              <div class="form-row">
+                <label>入场标题</label>
+                <input id="conferenceAdmissionTitle" type="text" />
+              </div>
+              <div class="form-row">
+                <label>入场副标题</label>
+                <input id="conferenceAdmissionSubtitle" type="text" />
+              </div>
+              <div class="form-row">
+                <label>入场角标</label>
+                <input id="conferenceAdmissionBadge" type="text" />
+              </div>
+              <label class="checkbox-row"><input id="conferenceAdmissionEnabled" type="checkbox" checked />启用入场入口</label>
+            </div>
+
+            <div class="conference-subgrid">
+              <div class="form-row">
+                <label>指南标题</label>
+                <input id="conferenceGuideEntryTitle" type="text" />
+              </div>
+              <div class="form-row">
+                <label>指南副标题</label>
+                <input id="conferenceGuideEntrySubtitle" type="text" />
+              </div>
+              <div class="form-row">
+                <label>指南角标</label>
+                <input id="conferenceGuideEntryBadge" type="text" />
+              </div>
+              <label class="checkbox-row"><input id="conferenceGuideEntryEnabled" type="checkbox" checked />启用指南入口</label>
+            </div>
+
+            <div class="conference-subgrid">
+              <div class="form-row">
+                <label>福利标题</label>
+                <input id="conferenceWelfareEntryTitle" type="text" />
+              </div>
+              <div class="form-row">
+                <label>福利副标题</label>
+                <input id="conferenceWelfareEntrySubtitle" type="text" />
+              </div>
+              <div class="form-row">
+                <label>福利角标</label>
+                <input id="conferenceWelfareEntryBadge" type="text" />
+              </div>
+              <label class="checkbox-row"><input id="conferenceWelfareEntryEnabled" type="checkbox" checked />启用福利入口</label>
+            </div>
+
+            <div class="inline-actions">
+              <button id="conferenceSaveHomeBtn" class="primary" type="button">保存首页配置</button>
+              <span id="conferenceHomeStatus" class="muted"></span>
+            </div>
+          </section>
+
+          <section class="form-block">
+            <h3>指南配置</h3>
+            <input id="conferenceGuideId" type="hidden" />
+            <div class="form-row">
+              <label>moduleKey</label>
+              <input id="conferenceGuideModuleKey" type="text" placeholder="arrival / service_contact" />
+            </div>
+            <div class="form-row">
+              <label>标题</label>
+              <input id="conferenceGuideTitle" type="text" />
+            </div>
+            <div class="form-row">
+              <label>内容</label>
+              <textarea id="conferenceGuideContent" rows="4"></textarea>
+            </div>
+            <div class="form-row">
+              <label>排序</label>
+              <input id="conferenceGuideSort" type="number" value="0" />
+            </div>
+            <div class="form-row">
+              <label>状态</label>
+              <select id="conferenceGuideStatus">
+                <option value="draft">draft</option>
+                <option value="published">published</option>
+              </select>
+            </div>
+            <div class="inline-actions">
+              <button id="conferenceSaveGuideBtn" class="primary" type="button">保存指南</button>
+              <button id="conferenceResetGuideBtn" class="ghost" type="button">清空</button>
+              <span id="conferenceGuideStatusText" class="muted"></span>
+            </div>
+            <div id="conferenceGuideList" class="conference-console-list"></div>
+          </section>
+
+          <section class="form-block">
+            <h3>公告配置</h3>
+            <input id="conferenceAnnouncementId" type="hidden" />
+            <div class="form-row">
+              <label>标题</label>
+              <input id="conferenceAnnouncementTitle" type="text" />
+            </div>
+            <div class="form-row">
+              <label>内容</label>
+              <textarea id="conferenceAnnouncementContent" rows="4"></textarea>
+            </div>
+            <div class="form-row">
+              <label>排序</label>
+              <input id="conferenceAnnouncementSort" type="number" value="0" />
+            </div>
+            <div class="form-row">
+              <label>状态</label>
+              <select id="conferenceAnnouncementStatus">
+                <option value="published">published</option>
+                <option value="draft">draft</option>
+              </select>
+            </div>
+            <div class="inline-actions">
+              <button id="conferenceSaveAnnouncementBtn" class="primary" type="button">保存公告</button>
+              <button id="conferenceResetAnnouncementBtn" class="ghost" type="button">清空</button>
+              <span id="conferenceAnnouncementStatusText" class="muted"></span>
+            </div>
+            <div id="conferenceAnnouncementList" class="conference-console-list"></div>
+          </section>
+
+          <section class="form-block">
+            <h3>福利配置</h3>
+            <input id="conferenceWelfareId" type="hidden" />
+            <div class="form-row">
+              <label>welfareKey</label>
+              <input id="conferenceWelfareKey" type="text" />
+            </div>
+            <div class="form-row">
+              <label>标题</label>
+              <input id="conferenceWelfareTitle" type="text" />
+            </div>
+            <div class="form-row">
+              <label>描述</label>
+              <textarea id="conferenceWelfareDescription" rows="4"></textarea>
+            </div>
+            <div class="form-row">
+              <label>actionType</label>
+              <input id="conferenceWelfareActionType" type="text" placeholder="claim / link / contact" />
+            </div>
+            <div class="form-row">
+              <label>actionValue</label>
+              <input id="conferenceWelfareActionValue" type="text" />
+            </div>
+            <div class="form-row">
+              <label>排序</label>
+              <input id="conferenceWelfareSort" type="number" value="0" />
+            </div>
+            <div class="form-row">
+              <label>状态</label>
+              <select id="conferenceWelfareStatus">
+                <option value="published">published</option>
+                <option value="draft">draft</option>
+              </select>
+            </div>
+            <label class="checkbox-row"><input id="conferenceWelfareIsOpen" type="checkbox" checked />开放领取</label>
+            <div class="inline-actions">
+              <button id="conferenceSaveWelfareBtn" class="primary" type="button">保存福利</button>
+              <button id="conferenceResetWelfareBtn" class="ghost" type="button">清空</button>
+              <span id="conferenceWelfareStatusText" class="muted"></span>
+            </div>
+            <div id="conferenceWelfareList" class="conference-console-list"></div>
+          </section>
+
+          <section class="form-block">
+            <h3>票务导表</h3>
+            <div class="form-row">
+              <label>CSV / TSV 文件</label>
+              <input id="conferenceTicketsFile" type="file" accept=".csv,.tsv,text/plain" />
+            </div>
+            <div class="form-row">
+              <label>或直接粘贴</label>
+              <textarea id="conferenceTicketsText" rows="6" placeholder="姓名,手机号,票种"></textarea>
+            </div>
+            <div class="inline-actions">
+              <button id="conferenceImportTicketsBtn" class="primary" type="button">导入票务</button>
+              <span id="conferenceTicketsStatus" class="muted"></span>
+            </div>
+          </section>
+
+          <section class="form-block">
+            <h3>白名单导表</h3>
+            <div class="form-row">
+              <label>CSV / TSV 文件</label>
+              <input id="conferenceWhitelistFile" type="file" accept=".csv,.tsv,text/plain" />
+            </div>
+            <div class="form-row">
+              <label>或直接粘贴</label>
+              <textarea id="conferenceWhitelistText" rows="6" placeholder="姓名,手机号,身份类型"></textarea>
+            </div>
+            <div class="inline-actions">
+              <button id="conferenceImportWhitelistBtn" class="primary" type="button">导入白名单</button>
+              <span id="conferenceWhitelistStatus" class="muted"></span>
+            </div>
+          </section>
+
+          <section class="form-block">
+            <h3>手机号查询记录</h3>
+            <div class="form-row">
+              <label>手机号</label>
+              <input id="conferenceSearchPhone" type="text" placeholder="13800138000" />
+            </div>
+            <div class="inline-actions">
+              <button id="conferenceSearchBtn" class="primary" type="button">查询记录</button>
+              <span id="conferenceSearchStatus" class="muted"></span>
+            </div>
+            <div class="conference-query-grid">
+              <div>
+                <h4>福利领取记录</h4>
+                <div id="conferenceClaimResults" class="conference-console-list"></div>
+              </div>
+              <div>
+                <h4>身份核验记录</h4>
+                <div id="conferenceIdentityLogResults" class="conference-console-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-block">
+            <h3>最近导入批次</h3>
+            <div id="conferenceImportBatchList" class="conference-console-list"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./vendor/cloudbase.full.js?v=12"></script>
+  <script>
+    window.tcb = window.tcb || window.cloudbase;
+  </script>
+  <script src="app.js?v=12"></script>
+  <script src="conference-import-parser.js?v=1"></script>
+  <script src="conference-admin.js?v=1"></script>
+</body>
+</html>

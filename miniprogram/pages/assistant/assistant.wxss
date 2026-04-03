@@ -1,0 +1,205 @@
+.assistant-container {
+  min-height: 100vh;
+  background: #F7F8FA;
+  padding-bottom: 30rpx;
+}
+
+/* 日期筛选 */
+.date-filter {
+  background: #FFFFFF;
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
+}
+
+.filter-scroll {
+  white-space: nowrap;
+  padding: 0 30rpx;
+}
+
+.filter-item {
+  display: inline-block;
+  padding: 12rpx 32rpx;
+  margin-right: 20rpx;
+  border-radius: 30rpx;
+  background: #F7F8FA;
+  color: #666666;
+  font-size: 28rpx;
+}
+
+.filter-item.active {
+  background: linear-gradient(308deg, #DE3F4F 0%, #FE6373 100%);
+  color: #FFFFFF;
+}
+
+/* 统计数据 */
+.stats-container {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  margin: 0 30rpx 30rpx;
+  padding: 40rpx 30rpx;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40rpx 20rpx;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #999999;
+  margin-bottom: 16rpx;
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #DE3F4F;
+}
+
+.stat-unit {
+  font-size: 20rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+/* 订单列表 */
+.order-section {
+  padding: 0 30rpx;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.order-item {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 30rpx;
+}
+
+.order-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.user-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.order-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-size: 28rpx;
+  color: #2F3437;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.order-time {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.order-status {
+  padding: 8rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+}
+
+.status-paid {
+  background: #E8F5E9;
+  color: #4CAF50;
+}
+
+.status-unpaid {
+  background: #FFF3E0;
+  color: #FF9800;
+}
+
+.order-content {
+  display: flex;
+}
+
+.product-thumb {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.product-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-name {
+  font-size: 28rpx;
+  color: #2F3437;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-bottom: 16rpx;
+}
+
+.order-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.price-info,
+.commission-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.label {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.amount,
+.income {
+  display: flex;
+  align-items: baseline;
+}
+
+.symbol {
+  font-size: 20rpx;
+  color: #DE3F4F;
+  font-weight: bold;
+}
+
+.value {
+  font-size: 28rpx;
+  color: #DE3F4F;
+  font-weight: bold;
+  margin-left: 4rpx;
+}
+
+.commission-info .value {
+  font-size: 24rpx;
+}

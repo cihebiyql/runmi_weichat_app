@@ -1,0 +1,24 @@
+.custom-tabbar {
+  display: none;
+}
+
+.tab-item {
+  flex: 1;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-text {
+  font-size: 34rpx;
+  color: #7a7a7a;
+  line-height: 1;
+  font-weight: 500;
+  text-align: center;
+}
+
+.tab-item-active .tab-text {
+  color: #07c160;
+  font-weight: 600;
+}

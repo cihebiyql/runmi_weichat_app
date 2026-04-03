@@ -1,0 +1,17 @@
+{
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "coverView": true,
+    "lazyCodeLoading": "requiredComponents"
+  },
+  "appid": "touristappid",
+  "projectname": "social-circle",
+  "libVersion": "latest",
+  "condition": {}
+}

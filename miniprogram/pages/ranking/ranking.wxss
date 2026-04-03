@@ -1,0 +1,224 @@
+.ranking-container {
+  min-height: 100vh;
+  background: #F7F8FA;
+}
+
+/* 榜单类型切换 */
+.ranking-tabs {
+  background: #FFFFFF;
+  display: flex;
+  justify-content: space-around;
+  padding: 20rpx 0;
+  margin-bottom: 30rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  position: relative;
+  padding: 20rpx 0;
+}
+
+.tab-text {
+  font-size: 32rpx;
+  color: #666666;
+}
+
+.tab-item.active .tab-text {
+  color: #DE3F4F;
+  font-weight: bold;
+}
+
+.tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 6rpx;
+  background: linear-gradient(308deg, #DE3F4F 0%, #FE6373 100%);
+  border-radius: 3rpx;
+}
+
+/* 排行榜列表 */
+.ranking-list {
+  padding: 0 30rpx 30rpx;
+}
+
+/* 前三名 */
+.top-three {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 40rpx;
+  gap: 20rpx;
+}
+
+.top-item {
+  flex: 1;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 30rpx 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.rank-badge {
+  position: absolute;
+  top: -15rpx;
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.rank-1 {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+}
+
+.rank-2 {
+  background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+}
+
+.rank-3 {
+  background: linear-gradient(135deg, #CD7F32, #B87333);
+}
+
+.rank-number {
+  color: #FFFFFF;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.user-avatar-large {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin: 20rpx 0 16rpx;
+  border: 4rpx solid #F7F8FA;
+}
+
+.top-item .user-name {
+  font-size: 28rpx;
+  color: #2F3437;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.stats-box {
+  width: 100%;
+  background: #F7F8FA;
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.stat-row:last-child {
+  margin-bottom: 0;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.stat-value {
+  font-size: 24rpx;
+  color: #2F3437;
+  font-weight: bold;
+}
+
+.stat-value.primary {
+  color: #DE3F4F;
+}
+
+/* 其他排名 */
+.other-rankings {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.ranking-item {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  display: flex;
+  align-items: center;
+}
+
+.rank-number-circle {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #F7F8FA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.rank-number-circle text {
+  font-size: 32rpx;
+  color: #666666;
+  font-weight: bold;
+}
+
+.user-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.user-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.ranking-item .user-name {
+  font-size: 32rpx;
+  color: #2F3437;
+  font-weight: bold;
+}
+
+.user-desc {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.commission-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4rpx;
+}
+
+.commission-amount .label {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.commission-amount .value {
+  font-size: 32rpx;
+  color: #DE3F4F;
+  font-weight: bold;
+}
