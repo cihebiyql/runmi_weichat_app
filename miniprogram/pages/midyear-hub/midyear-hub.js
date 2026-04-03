@@ -10,6 +10,18 @@ const shareHandlers = createShareHandlers({
   favoritesDescription: '\u67e5\u770b\u5927\u4f1a\u5165\u53e3\u3001\u5165\u573a\u4fe1\u606f\u3001\u6307\u5357\u4e0e\u798f\u5229'
 });
 
+function getTargetPageKey(url) {
+  const segments = typeof url === 'string'
+    ? url.split('/').filter(Boolean)
+    : [];
+
+  if (segments.length >= 2) {
+    return segments[segments.length - 2];
+  }
+
+  return segments[0] || '';
+}
+
 Page({
   data: {
     title: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe',
@@ -35,6 +47,20 @@ Page({
         description: '\u67e5\u770b\u4f1a\u540e\u8d44\u6599\u3001\u670d\u52a1\u652f\u6301\u3001\u8bd5\u5b66\u5165\u53e3\u4e0e\u540e\u7eed\u627f\u63a5',
         ctaText: '\u67e5\u770b\u798f\u5229',
         url: '/pages/welfare/welfare'
+      },
+      {
+        key: 'detail',
+        title: '\u5927\u4f1a\u8be6\u60c5',
+        description: '\u67e5\u770b\u8bfe\u7a0b\u5b9a\u4f4d\u3001\u8bb2\u5e08\u4ecb\u7ecd\u3001\u4eae\u70b9\u4e0e\u5927\u4f1a\u5b89\u6392',
+        ctaText: '\u67e5\u770b\u8be6\u60c5',
+        url: '/pages/midyear-detail/midyear-detail'
+      },
+      {
+        key: 'poster',
+        title: '\u957f\u56fe\u8be6\u60c5',
+        description: '\u67e5\u770b\u5b8c\u6574\u5927\u4f1a\u6d77\u62a5\u957f\u56fe',
+        ctaText: '\u67e5\u770b\u957f\u56fe',
+        url: '/packagePoster/midyear-poster/midyear-poster'
       }
     ]
   },
@@ -75,7 +101,7 @@ Page({
         pageKey: 'midyear_hub',
         source: 'click',
         ext: {
-          targetPage: normalizedUrl.replace('/pages/', '').replace(/\/.+$/, '')
+          targetPage: getTargetPageKey(normalizedUrl)
         }
       });
     }

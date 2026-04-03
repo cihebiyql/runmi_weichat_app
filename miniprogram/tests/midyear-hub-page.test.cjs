@@ -5,12 +5,25 @@ const path = require('node:path');
 
 const appJsonPath = path.join(__dirname, '../app.json');
 const hubPagePath = path.join(__dirname, '../pages/midyear-hub/midyear-hub.js');
+const analyticsPath = require.resolve('../utils/analytics');
 
-function createPageInstance() {
+function createPageInstance(overrides = {}) {
   let pageOptions;
   let loadError;
+  const originalAnalytics = require.cache[analyticsPath];
 
   delete require.cache[hubPagePath];
+  delete require.cache[analyticsPath];
+
+  if (overrides.analytics) {
+    require.cache[analyticsPath] = {
+      id: analyticsPath,
+      filename: analyticsPath,
+      loaded: true,
+      exports: overrides.analytics
+    };
+  }
+
   global.Page = (options) => {
     pageOptions = options;
   };
@@ -23,6 +36,11 @@ function createPageInstance() {
 
   delete global.Page;
   delete require.cache[hubPagePath];
+  delete require.cache[analyticsPath];
+
+  if (originalAnalytics) {
+    require.cache[analyticsPath] = originalAnalytics;
+  }
 
   assert.ifError(loadError);
 
@@ -60,11 +78,17 @@ test('app keeps timeline as home page and registers the midyear hub route', () =
 test('midyear hub exposes the expected entry data', () => {
   const page = createPageInstance();
 
-  assert.equal(page.data.title, '刘润年中大课');
-  assert.equal(page.data.subtitle, '先确认票务与入场信息，再查看大会指南和福利说明');
+  assert.equal(page.data.title, '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe');
+  assert.equal(
+    page.data.subtitle,
+    '\u5148\u786e\u8ba4\u7968\u52a1\u4e0e\u5165\u573a\u4fe1\u606f\uff0c\u518d\u67e5\u770b\u5927\u4f1a\u6307\u5357\u548c\u798f\u5229\u8bf4\u660e'
+  );
   assertEntryShape(page.data.primaryEntry);
-  assert.equal(page.data.primaryEntry.description, '先查票务、座位与入场信息');
-  assert.equal(page.data.primaryEntry.ctaText, '立即查看');
+  assert.equal(
+    page.data.primaryEntry.description,
+    '\u5148\u67e5\u7968\u52a1\u3001\u5ea7\u4f4d\u4e0e\u5165\u573a\u4fe1\u606f'
+  );
+  assert.equal(page.data.primaryEntry.ctaText, '\u7acb\u5373\u67e5\u770b');
   assert.deepEqual(
     page.data.secondaryEntries.map((item) => ({
       title: item.title,
@@ -74,16 +98,31 @@ test('midyear hub exposes the expected entry data', () => {
     })),
     [
       {
-        title: '大会指南',
-        description: '查看时间地点、入场规则、交通住宿与发票退款',
-        ctaText: '查看指南',
+        title: '\u5927\u4f1a\u6307\u5357',
+        description:
+          '\u67e5\u770b\u65f6\u95f4\u5730\u70b9\u3001\u5165\u573a\u89c4\u5219\u3001\u4ea4\u901a\u4f4f\u5bbf\u4e0e\u53d1\u7968\u9000\u6b3e',
+        ctaText: '\u67e5\u770b\u6307\u5357',
         url: '/pages/guide/guide'
       },
       {
-        title: '福利领取',
-        description: '查看会后资料、服务支持、试学入口与后续承接',
-        ctaText: '查看福利',
+        title: '\u798f\u5229\u9886\u53d6',
+        description:
+          '\u67e5\u770b\u4f1a\u540e\u8d44\u6599\u3001\u670d\u52a1\u652f\u6301\u3001\u8bd5\u5b66\u5165\u53e3\u4e0e\u540e\u7eed\u627f\u63a5',
+        ctaText: '\u67e5\u770b\u798f\u5229',
         url: '/pages/welfare/welfare'
+      },
+      {
+        title: '\u5927\u4f1a\u8be6\u60c5',
+        description:
+          '\u67e5\u770b\u8bfe\u7a0b\u5b9a\u4f4d\u3001\u8bb2\u5e08\u4ecb\u7ecd\u3001\u4eae\u70b9\u4e0e\u5927\u4f1a\u5b89\u6392',
+        ctaText: '\u67e5\u770b\u8be6\u60c5',
+        url: '/pages/midyear-detail/midyear-detail'
+      },
+      {
+        title: '\u957f\u56fe\u8be6\u60c5',
+        description: '\u67e5\u770b\u5b8c\u6574\u5927\u4f1a\u6d77\u62a5\u957f\u56fe',
+        ctaText: '\u67e5\u770b\u957f\u56fe',
+        url: '/packagePoster/midyear-poster/midyear-poster'
       }
     ]
   );
@@ -119,8 +158,29 @@ test('midyear hub uses stable navigation targets and failure toast copy', () => 
     });
     assert.equal(navigateArgs.url, '/pages/guide/guide');
 
+    page.onTapSecondaryEntry({
+      currentTarget: {
+        dataset: {
+          url: '/pages/midyear-detail/midyear-detail'
+        }
+      }
+    });
+    assert.equal(navigateArgs.url, '/pages/midyear-detail/midyear-detail');
+
+    page.onTapSecondaryEntry({
+      currentTarget: {
+        dataset: {
+          url: '/packagePoster/midyear-poster/midyear-poster'
+        }
+      }
+    });
+    assert.equal(navigateArgs.url, '/packagePoster/midyear-poster/midyear-poster');
+
     navigateArgs.fail();
-    assert.equal(toastArgs.title, '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5');
+    assert.equal(
+      toastArgs.title,
+      '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5'
+    );
 
     toastArgs = undefined;
     page.onTapSecondaryEntry({
@@ -128,9 +188,12 @@ test('midyear hub uses stable navigation targets and failure toast copy', () => 
         dataset: {}
       }
     });
-    assert.equal(navigateCallCount, 2);
+    assert.equal(navigateCallCount, 4);
     assert.ok(toastArgs);
-    assert.equal(toastArgs.title, '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5');
+    assert.equal(
+      toastArgs.title,
+      '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5'
+    );
 
     toastArgs = undefined;
     page.onTapSecondaryEntry({
@@ -140,9 +203,59 @@ test('midyear hub uses stable navigation targets and failure toast copy', () => 
         }
       }
     });
-    assert.equal(navigateCallCount, 2);
+    assert.equal(navigateCallCount, 4);
     assert.ok(toastArgs);
-    assert.equal(toastArgs.title, '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5');
+    assert.equal(
+      toastArgs.title,
+      '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5'
+    );
+  } finally {
+    delete global.wx;
+  }
+});
+
+test('midyear hub tracks stable targetPage keys for package routes', () => {
+  const trackCalls = [];
+
+  global.wx = {
+    navigateTo() {},
+    showToast() {}
+  };
+
+  try {
+    const page = createPageInstance({
+      analytics: {
+        EVENT_KEYS: {
+          CONFERENCE_MIDYEAR_HUB_PAGE_SHOW: 'conference_midyear_hub_page_show',
+          CONFERENCE_HUB_ENTRY_CLICK: 'conference_hub_entry_click'
+        },
+        trackEvent(eventKey, payload) {
+          trackCalls.push({ eventKey, payload });
+        }
+      }
+    });
+
+    page.onTapSecondaryEntry({
+      currentTarget: {
+        dataset: {
+          url: '/packagePoster/midyear-poster/midyear-poster'
+        }
+      }
+    });
+
+    assert.deepEqual(trackCalls, [
+      {
+        eventKey: 'conference_hub_entry_click',
+        payload: {
+          scope: 'conference',
+          pageKey: 'midyear_hub',
+          source: 'click',
+          ext: {
+            targetPage: 'midyear-poster'
+          }
+        }
+      }
+    ]);
   } finally {
     delete global.wx;
   }

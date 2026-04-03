@@ -1,9 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Module = require('node:module');
+const path = require('node:path');
 
 const timelinePageModulePath = require.resolve('../pages/timeline/timeline');
 const midyearHubPageModulePath = require.resolve('../pages/midyear-hub/midyear-hub');
+const midyearDetailPageModulePath = path.join(__dirname, '../pages/midyear-detail/midyear-detail.js');
 const admissionPageModulePath = require.resolve('../pages/admission/admission');
 const guidePageModulePath = require.resolve('../pages/guide/guide');
 const welfarePageModulePath = require.resolve('../pages/welfare/welfare');
@@ -84,6 +86,7 @@ test('timeline and midyear hub enable share menus and expose approved share payl
 
   const timelinePage = createPageInstance(t, timelinePageModulePath, '../pages/timeline/timeline');
   const midyearHubPage = createPageInstance(t, midyearHubPageModulePath, '../pages/midyear-hub/midyear-hub');
+  const midyearDetailPage = createPageInstance(t, midyearDetailPageModulePath, '../pages/midyear-detail/midyear-detail');
 
   let bootstrapCalls = 0;
   timelinePage.bootstrap = () => {
@@ -99,9 +102,14 @@ test('timeline and midyear hub enable share menus and expose approved share payl
   assert.equal(bootstrapCalls, 1);
 
   midyearHubPage.onLoad();
+  midyearDetailPage.onLoad();
 
-  assert.equal(showShareMenuCalls.length, 2);
+  assert.equal(showShareMenuCalls.length, 3);
   assert.deepEqual(showShareMenuCalls[1], {
+    withShareTicket: true,
+    menus: ['shareAppMessage', 'shareTimeline']
+  });
+  assert.deepEqual(showShareMenuCalls[2], {
     withShareTicket: true,
     menus: ['shareAppMessage', 'shareTimeline']
   });
@@ -132,6 +140,19 @@ test('timeline and midyear hub enable share menus and expose approved share payl
     title: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe',
     query: 'from=favorites',
     content: '\u67e5\u770b\u5927\u4f1a\u5165\u53e3\u3001\u5165\u573a\u4fe1\u606f\u3001\u6307\u5357\u4e0e\u798f\u5229'
+  });
+  assert.deepEqual(midyearDetailPage.onShareAppMessage(), {
+    title: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe\uff5c\u5927\u4f1a\u8be6\u60c5',
+    path: '/pages/midyear-detail/midyear-detail'
+  });
+  assert.deepEqual(midyearDetailPage.onShareTimeline(), {
+    title: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe\uff5c\u5927\u4f1a\u8be6\u60c5',
+    query: 'from=timeline'
+  });
+  assert.deepEqual(midyearDetailPage.onAddToFavorites(), {
+    title: '\u5927\u4f1a\u8be6\u60c5',
+    query: 'from=favorites',
+    content: '\u67e5\u770b\u5927\u4f1a\u4ecb\u7ecd\u3001\u8bfe\u7a0b\u4eae\u70b9\u4e0e\u53c2\u4f1a\u5165\u53e3'
   });
 });
 

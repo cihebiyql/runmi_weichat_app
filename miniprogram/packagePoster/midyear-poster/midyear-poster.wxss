@@ -1,0 +1,9 @@
+.poster-page {
+  min-height: 100vh;
+  background: #f6f1ea;
+}
+
+.poster-image {
+  display: block;
+  width: 100%;
+}

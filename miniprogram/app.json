@@ -9,7 +9,16 @@
     "pages/admission/admission",
     "pages/guide/guide",
     "pages/welfare/welfare",
-    "pages/midyear-hub/midyear-hub"
+    "pages/midyear-hub/midyear-hub",
+    "pages/midyear-detail/midyear-detail"
+  ],
+  "subpackages": [
+    {
+      "root": "packagePoster",
+      "pages": [
+        "midyear-poster/midyear-poster"
+      ]
+    }
   ],
   "window": {
     "backgroundTextStyle": "light",

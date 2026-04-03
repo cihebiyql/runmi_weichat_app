@@ -4,6 +4,8 @@ const EVENT_KEYS = {
   CONFERENCE_ENTRY_CLICK: 'conference_entry_click',
   CONFERENCE_MIDYEAR_HUB_PAGE_SHOW: 'conference_midyear_hub_page_show',
   CONFERENCE_HUB_ENTRY_CLICK: 'conference_hub_entry_click',
+  CONFERENCE_MIDYEAR_DETAIL_PAGE_SHOW: 'conference_midyear_detail_page_show',
+  CONFERENCE_MIDYEAR_DETAIL_CTA_CLICK: 'conference_midyear_detail_cta_click',
   CONFERENCE_ADMISSION_PAGE_SHOW: 'conference_admission_page_show',
   CONFERENCE_GUIDE_PAGE_SHOW: 'conference_guide_page_show',
   CONFERENCE_WELFARE_PAGE_SHOW: 'conference_welfare_page_show',

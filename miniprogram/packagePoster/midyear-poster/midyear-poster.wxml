@@ -1,0 +1,3 @@
+<view class="poster-page">
+  <image class="poster-image" src="{{posterUrl}}" mode="widthFix" />
+</view>
