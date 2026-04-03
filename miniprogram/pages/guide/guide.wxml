@@ -6,22 +6,145 @@
 
   <text wx:if="{{errorMessage}}" class="error-text">{{errorMessage}}</text>
 
-  <view wx:if="{{viewModel.blocks.length}}" class="faq-card">
-    <view
-      wx:for="{{viewModel.blocks}}"
-      wx:for-item="item"
-      wx:key="blockKey"
-      class="faq-block"
-    >
-      <text wx:if="{{item.type === 'text'}}" class="faq-text">{{item.text}}</text>
-      <image
-        wx:elif="{{item.type === 'image'}}"
-        class="faq-image"
-        mode="widthFix"
-        src="{{item.src}}"
-        data-current="{{item.previewSrc}}"
-        bindtap="onPreviewImage"
+  <view wx:if="{{viewModel.mapCard}}" class="guide-section map-section">
+    <view class="section-label">会场地图</view>
+    <view class="venue-map-card">
+      <text class="venue-map-label">Venue Map</text>
+      <text class="venue-name">{{viewModel.mapCard.venueName || viewModel.mapCard.title}}</text>
+      <text class="venue-address">{{viewModel.mapCard.address}}</text>
+      <text class="venue-tip">{{viewModel.mapCard.tipText || viewModel.mapCard.summary || viewModel.mapCard.content}}</text>
+
+      <map
+        class="venue-map"
+        latitude="{{viewModel.mapCard.latitude}}"
+        longitude="{{viewModel.mapCard.longitude}}"
+        scale="{{viewModel.mapCard.scale}}"
+        markers="{{viewModel.mapCard.markers}}"
+        show-location="{{false}}"
+        enable-scroll="{{true}}"
+        enable-zoom="{{true}}"
       />
+
+      <view class="venue-actions">
+        <button class="venue-action venue-action-primary" bindtap="onOpenVenueMap">
+          打开详细地图
+        </button>
+        <button class="venue-action venue-action-secondary" bindtap="onCopyVenueAddress">
+          复制地址
+        </button>
+      </view>
+
+      <text
+        wx:if="{{viewModel.mapCard.nearby && viewModel.mapCard.nearby.hintText}}"
+        class="nearby-hint"
+      >
+        {{viewModel.mapCard.nearby.hintText}}
+      </text>
+
+      <view
+        wx:if="{{viewModel.mapCard.nearby && viewModel.mapCard.nearby.sections && viewModel.mapCard.nearby.sections.length}}"
+        class="nearby-list"
+      >
+        <view
+          wx:for="{{viewModel.mapCard.nearby.sections}}"
+          wx:for-item="section"
+          wx:key="key"
+          class="nearby-group"
+        >
+          <text class="nearby-group-title">{{section.title}}</text>
+          <view
+            wx:for="{{section.items}}"
+            wx:for-item="item"
+            wx:key="name"
+            class="nearby-item"
+          >
+            <view class="nearby-item-head">
+              <text class="nearby-item-name">{{item.name}}</text>
+              <text class="nearby-item-distance">{{item.distanceText}}</text>
+            </view>
+            <text wx:if="{{item.description}}" class="nearby-item-description">
+              {{item.description}}
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{viewModel.noticeCards.length}}" class="guide-section notice-section">
+    <view class="section-label">今日须知</view>
+    <view
+      wx:for="{{viewModel.noticeCards}}"
+      wx:for-item="item"
+      wx:key="cardKey"
+      class="notice-card"
+    >
+      <text wx:if="{{item.badgeText}}" class="card-badge">{{item.badgeText}}</text>
+      <text class="card-title">{{item.title}}</text>
+      <text wx:if="{{item.summary}}" class="card-summary">{{item.summary}}</text>
+      <text wx:if="{{item.content}}" class="card-content">{{item.content}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{viewModel.faqCards.length}}" class="guide-section faq-section">
+    <view class="section-label">FAQ</view>
+    <view
+      wx:for="{{viewModel.faqCards}}"
+      wx:for-item="item"
+      wx:key="cardKey"
+      class="faq-card"
+    >
+      <view class="faq-card-header" data-card-key="{{item.cardKey}}" bindtap="onToggleFaq">
+        <view class="faq-card-heading">
+          <text wx:if="{{item.badgeText}}" class="faq-card-badge">{{item.badgeText}}</text>
+          <text class="faq-card-title">{{item.title}}</text>
+        </view>
+        <text class="faq-card-toggle-icon">{{item.expanded ? '▴' : '▾'}}</text>
+      </view>
+
+      <view wx:if="{{item.expanded}}" class="faq-card-body">
+        <text wx:if="{{item.content}}" class="faq-card-content">{{item.content}}</text>
+        <image
+          wx:if="{{item.imageUrl}}"
+          class="faq-card-image"
+          mode="widthFix"
+          src="{{item.imageUrl}}"
+          data-current="{{item.imageUrl}}"
+          bindtap="onPreviewImage"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{viewModel.serviceCards.length}}" class="guide-section service-section">
+    <view class="section-label">服务二维码</view>
+    <view
+      wx:for="{{viewModel.serviceCards}}"
+      wx:for-item="item"
+      wx:key="cardKey"
+      class="service-card"
+    >
+      <view class="service-card-meta">
+        <text wx:if="{{item.contactRole || item.title}}" class="service-card-role">
+          {{item.contactRole || item.title}}
+        </text>
+        <text wx:if="{{item.contactName}}" class="service-card-name">{{item.contactName}}</text>
+        <text wx:if="{{item.summary}}" class="service-card-summary">{{item.summary}}</text>
+        <text wx:if="{{item.content}}" class="service-card-text">{{item.content}}</text>
+        <text wx:if="{{item.actionLabel}}" class="service-card-action">{{item.actionLabel}}</text>
+      </view>
+
+      <view wx:if="{{item.imageUrl}}" class="service-qr-panel">
+        <view class="service-qr-frame">
+          <image
+            class="service-qr-image"
+            mode="widthFix"
+            src="{{item.imageUrl}}"
+            data-current="{{item.imageUrl}}"
+            bindtap="onPreviewImage"
+          />
+        </view>
+      </view>
     </view>
   </view>
 </view>

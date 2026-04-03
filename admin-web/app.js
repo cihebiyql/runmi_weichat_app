@@ -16,6 +16,8 @@ let currentCoverConfig = { imageFileId: '', imageUrl: '' };
 let currentRedPacketConfig = { imageFileId: '', imageUrl: '' };
 let postMap = new Map();
 let postEditStateMap = new Map();
+let currentAdminView = 'moments';
+let adminViewRoutingBound = false;
 
 const $ = (id) => document.getElementById(id);
 const show = (el) => el && el.classList.remove('hidden');
@@ -25,9 +27,14 @@ const setText = (el, text) => {
   el.textContent = text || '';
 };
 
+const getAdminViewRouting = () => window.adminViewRouting || null;
+
 const ui = {
   loginPanel: $('loginPanel'),
   adminPanel: $('adminPanel'),
+  tabs: Array.from(document.querySelectorAll('#adminViewTabs [data-view]')),
+  momentsView: $('momentsView'),
+  conferenceView: $('conferenceView'),
   loginStatus: $('loginStatus'),
   logoutBtn: $('logoutBtn'),
   postList: $('postList'),
@@ -47,6 +54,72 @@ const escapeHtml = (value) => String(value || '')
   .replace(/'/g, '&#39;');
 
 const getSdk = () => window.tcb || window.cloudbase || null;
+
+const normalizeAdminViewHash = (hash) => {
+  const helper = getAdminViewRouting();
+  if (helper && typeof helper.normalizeAdminViewHash === 'function') {
+    return helper.normalizeAdminViewHash(hash);
+  }
+  return String(hash || '').trim().toLowerCase() === '#/conference' ? 'conference' : 'moments';
+};
+
+const toAdminViewHash = (view) => {
+  const helper = getAdminViewRouting();
+  if (helper && typeof helper.toAdminViewHash === 'function') {
+    return helper.toAdminViewHash(view);
+  }
+  return view === 'conference' ? '#/conference' : '#/moments';
+};
+
+const applyAdminView = (view, options = {}) => {
+  const { notify = true } = options;
+  currentAdminView = view === 'conference' ? 'conference' : 'moments';
+
+  ui.tabs.forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.view === currentAdminView);
+  });
+
+  if (ui.momentsView) {
+    ui.momentsView.classList.toggle('hidden', currentAdminView !== 'moments');
+  }
+  if (ui.conferenceView) {
+    ui.conferenceView.classList.toggle('hidden', currentAdminView !== 'conference');
+  }
+
+  if (notify) {
+    window.dispatchEvent(new CustomEvent('admin-view-changed', { detail: { view: currentAdminView } }));
+  }
+};
+
+const syncAdminViewFromLocation = (options = {}) => {
+  const nextView = normalizeAdminViewHash(window.location.hash);
+  const normalizedHash = toAdminViewHash(nextView);
+  if (window.location.hash !== normalizedHash) {
+    window.location.hash = normalizedHash;
+    return;
+  }
+  applyAdminView(nextView, options);
+};
+
+const bindAdminViewRouting = () => {
+  if (adminViewRoutingBound) return;
+  adminViewRoutingBound = true;
+
+  ui.tabs.forEach((button) => {
+    button.addEventListener('click', () => {
+      const nextHash = toAdminViewHash(button.dataset.view || 'moments');
+      if (window.location.hash === nextHash) {
+        applyAdminView(normalizeAdminViewHash(nextHash));
+        return;
+      }
+      window.location.hash = nextHash;
+    });
+  });
+
+  window.addEventListener('hashchange', () => {
+    syncAdminViewFromLocation();
+  });
+};
 
 const normalizeDateText = (input) => {
   const raw = String(input || '').trim();
@@ -159,6 +232,7 @@ const showLoggedIn = (username = '') => {
   hide(ui.loginPanel);
   show(ui.adminPanel);
   show(ui.logoutBtn);
+  applyAdminView(normalizeAdminViewHash(window.location.hash), { notify: false });
   window.dispatchEvent(new CustomEvent('admin-auth-changed', { detail: { loggedIn: true, username } }));
 };
 
@@ -1078,7 +1152,8 @@ window.adminConsoleBridge = {
   uploadSingleFile,
   setText,
   show,
-  hide
+  hide,
+  getCurrentAdminView: () => currentAdminView
 };
 
 $('loginBtn').addEventListener('click', handleLogin);
@@ -1191,6 +1266,8 @@ ui.postList.addEventListener('click', async (event) => {
 });
 
 window.addEventListener('load', async () => {
+  bindAdminViewRouting();
+  syncAdminViewFromLocation({ notify: false });
   toggleTabbarTargetFields();
   updateSelectedFileHints();
   updateCoverSelectedFileHint();

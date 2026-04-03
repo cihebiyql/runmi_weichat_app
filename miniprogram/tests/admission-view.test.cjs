@@ -64,7 +64,7 @@ test('empty result exposes fallback hint', () => {
   assert.equal(model.fallback.label, '联系会务组');
 });
 
-test('conference runtime errors are masked with a stable message', async (t) => {
+test('conference runtime errors on cloud lookup are masked with a stable message', async (t) => {
   global.getApp = () => ({
     globalData: {
       envId: 'test-env'
@@ -89,12 +89,12 @@ test('conference runtime errors are masked with a stable message', async (t) => 
   const { lookupAdmission } = require('../utils/conference');
 
   await assert.rejects(
-    () => lookupAdmission({ manualPhone: '13812348000' }),
+    () => lookupAdmission({ phoneCode: 'mock-code' }),
     { message: '大会服务暂不可用' }
   );
 });
 
-test('conference 500 responses are masked with a stable message', async (t) => {
+test('conference 500 responses on cloud lookup are masked with a stable message', async (t) => {
   global.getApp = () => ({
     globalData: {
       envId: 'test-env'
@@ -122,7 +122,7 @@ test('conference 500 responses are masked with a stable message', async (t) => {
   const { lookupAdmission } = require('../utils/conference');
 
   await assert.rejects(
-    () => lookupAdmission({ manualPhone: '13812348000' }),
+    () => lookupAdmission({ phoneCode: 'mock-code' }),
     { message: '大会服务暂不可用' }
   );
 });

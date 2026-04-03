@@ -1,4 +1,5 @@
 const auth = require('./utils/auth');
+const analytics = require('./utils/analytics');
 
 App({
   onLaunch() {
@@ -62,6 +63,14 @@ App({
     }
 
     this.globalData.systemInfo = systemInfo;
+  },
+
+  onShow() {
+    analytics.trackEvent(analytics.EVENT_KEYS.APP_VISIT, {
+      scope: 'global',
+      pageKey: 'app',
+      source: 'app_show'
+    });
   },
 
   restoreUserProfile() {

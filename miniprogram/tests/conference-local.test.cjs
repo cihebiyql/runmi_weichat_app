@@ -214,6 +214,9 @@ test('getGuideData and getWelfareData return local static content', async (t) =>
 
   assert.equal(guide.title, LABELS.guideTitle);
   assert.equal(guide.subtitle, LABELS.guideSubtitle);
+  assert.equal(guide.mapCard.cardType, 'map');
+  assert.equal(guide.mapCard.venueName, '上海影城·杜比剧场');
+  assert.ok(guide.faqCards.length > 5);
   assert.equal(Array.isArray(guide.blocks), true);
   assert.equal(guide.blocks.length, 65);
   assert.equal(guide.blocks.filter((block) => block.type === 'image').length, LABELS.guideImageCount);
@@ -226,6 +229,7 @@ test('getGuideData and getWelfareData return local static content', async (t) =>
   assert.equal(guide.blocks[29].previewSrc, LABELS.guideImage2);
   assert.equal(guide.blocks[64].previewSrc, LABELS.guideImage2);
   assert.equal(guide.blocks[63].text, LABELS.guideLastText);
+  assert.equal(guide.venueMap.venueName, '上海影城·杜比剧场');
   assert.equal(welfare.title, LABELS.welfareTitle);
   assert.equal(welfare.items.length, 4);
 });
@@ -246,13 +250,137 @@ test('local static content is returned as a deep copy', async (t) => {
   const firstWelfare = await getWelfareData();
 
   firstGuide.blocks[0].text = 'changed';
+  firstGuide.faqCards[0].title = 'changed';
   firstWelfare.items[0].title = 'changed';
 
   const secondGuide = await getGuideData();
   const secondWelfare = await getWelfareData();
 
   assert.equal(secondGuide.blocks[0].text, LABELS.guideFirstText);
+  assert.notEqual(secondGuide.faqCards[0].title, 'changed');
   assert.equal(secondWelfare.items[0].title, LABELS.welfareFirstTitle);
+});
+
+test('getGuideData prefers cloud data when the response contains guide cards', async (t) => {
+  const callLog = [];
+  const { getGuideData } = loadConference(t, {
+    getApp: () => ({
+      globalData: {
+        envId: 'test-env'
+      }
+    }),
+    wx: {
+      getDeviceInfo: () => ({
+        platform: 'ios'
+      }),
+      cloud: {
+        callFunction: async (payload) => {
+          callLog.push(payload);
+          return {
+            result: {
+              code: 0,
+              data: {
+                title: 'Cloud Guide',
+                subtitle: 'Cloud subtitle',
+                cards: [
+                  {
+                    cardKey: 'faq-a',
+                    cardType: 'faq',
+                    title: 'Cloud FAQ',
+                    content: 'Cloud answer',
+                    sort: 10,
+                    status: 'published'
+                  }
+                ]
+              }
+            }
+          };
+        }
+      }
+    }
+  });
+
+  const guide = await getGuideData();
+
+  assert.equal(callLog.length, 1);
+  assert.equal(callLog[0].data.action, 'getGuideData');
+  assert.equal(guide.title, 'Cloud Guide');
+  assert.equal(guide.faqCards.length, 1);
+  assert.equal(guide.faqCards[0].title, 'Cloud FAQ');
+  assert.ok(guide.blocks.length > 0);
+});
+
+test('getGuideData falls back to local content when cloud guide data is missing or invalid', async (t) => {
+  const cloudResponses = [
+    {
+      result: {
+        code: 0,
+        data: {
+          title: 'Empty remote payload'
+        }
+      }
+    },
+    {
+      result: {
+        code: 0,
+        data: {
+          title: 'Invalid remote payload',
+          cards: [null]
+        }
+      }
+    },
+    {
+      result: {
+        code: 0,
+        data: {
+          title: 'Draft-only remote payload',
+          cards: [
+            {
+              cardKey: 'draft-card',
+              cardType: 'faq',
+              title: 'Draft card',
+              content: 'draft',
+              status: 'draft'
+            }
+          ]
+        }
+      }
+    }
+  ];
+  const { getGuideData } = loadConference(t, {
+    getApp: () => ({
+      globalData: {
+        envId: 'test-env'
+      }
+    }),
+    wx: {
+      getDeviceInfo: () => ({
+        platform: 'ios'
+      }),
+      cloud: {
+        callFunction: async () => {
+          if (cloudResponses.length > 0) {
+            return cloudResponses.shift();
+          }
+          throw new Error('network down');
+        }
+      }
+    }
+  });
+
+  const firstGuide = await getGuideData();
+  const secondGuide = await getGuideData();
+  const thirdGuide = await getGuideData();
+  const fourthGuide = await getGuideData();
+
+  assert.equal(firstGuide.blocks[0].text, LABELS.guideFirstText);
+  assert.equal(secondGuide.blocks[0].text, LABELS.guideFirstText);
+  assert.equal(thirdGuide.blocks[0].text, LABELS.guideFirstText);
+  assert.equal(fourthGuide.blocks[0].text, LABELS.guideFirstText);
+  assert.ok(firstGuide.faqCards.length > 5);
+  assert.ok(secondGuide.faqCards.length > 5);
+  assert.ok(thirdGuide.faqCards.length > 5);
+  assert.ok(fourthGuide.faqCards.length > 5);
 });
 
 test('lookupAdmission returns manual-entry guidance for phoneCode lookups in devtools local mode', async (t) => {

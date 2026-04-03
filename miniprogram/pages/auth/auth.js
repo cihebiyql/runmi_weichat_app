@@ -1,4 +1,5 @@
 const auth = require('../../utils/auth');
+const analytics = require('../../utils/analytics');
 
 Page({
   data: {
@@ -115,6 +116,11 @@ Page({
 
       await auth.syncUserDoc(profile, { throwOnError: true });
       auth.saveProfile(profile);
+      analytics.trackEvent(analytics.EVENT_KEYS.AUTH_PROFILE_COMPLETED, {
+        scope: 'global',
+        pageKey: 'auth',
+        source: 'submit'
+      });
 
       wx.showToast({ title: '资料已保存', icon: 'success' });
       setTimeout(() => {

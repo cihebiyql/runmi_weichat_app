@@ -22,10 +22,12 @@ const {
 } = require('./lib/store');
 
 function isDocumentNotFound(error) {
+  const message = error && typeof error.message === 'string'
+    ? error.message
+    : '';
   return Boolean(
-    error
-    && typeof error.message === 'string'
-    && /document not found/i.test(error.message)
+    /document not found/i.test(message)
+    || /document with _id .* does not exist/i.test(message)
   );
 }
 
@@ -166,17 +168,78 @@ async function getAdmissionSnapshot(openid) {
   return loadAdmissionByPhone(binding.phone, homeConfig);
 }
 
+function normalizeGuideNumber(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function normalizeGuideOptionalNumber(value) {
+  if (value === '' || value === null || value === undefined) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function inferGuideCardType(moduleKey) {
+  const normalizedModuleKey = String(moduleKey || '').trim().toLowerCase();
+  if (!normalizedModuleKey) {
+    return 'faq';
+  }
+  if (normalizedModuleKey.startsWith('service_')) {
+    return 'service_qr';
+  }
+  if (normalizedModuleKey.includes('qr')) {
+    return 'service_qr';
+  }
+  if (normalizedModuleKey.includes('map')) {
+    return 'map';
+  }
+  if (normalizedModuleKey.includes('faq') || normalizedModuleKey.includes('qa')) {
+    return 'faq';
+  }
+  return 'faq';
+}
+
+function normalizeGuideCard(item = {}) {
+  const moduleKey = String(item.moduleKey || '').trim();
+  const cardKey = String(item.cardKey || '').trim() || moduleKey;
+  const status = String(item.status || '').trim() || 'draft';
+  const cardType = String(item.cardType || '').trim() || inferGuideCardType(moduleKey);
+  const groupKey = String(item.groupKey || '').trim() || cardType;
+
+  return {
+    moduleKey,
+    cardKey,
+    cardType,
+    title: String(item.title || '').trim(),
+    summary: String(item.summary || '').trim(),
+    content: String(item.content || '').trim(),
+    imageUrl: String(item.imageUrl || '').trim(),
+    sort: normalizeGuideNumber(item.sort),
+    status,
+    badgeText: String(item.badgeText || '').trim(),
+    isPinned: item.isPinned === true,
+    isDefaultExpanded: item.isDefaultExpanded === true,
+    groupKey,
+    contactName: String(item.contactName || '').trim(),
+    contactRole: String(item.contactRole || '').trim(),
+    actionLabel: String(item.actionLabel || '').trim(),
+    address: String(item.address || '').trim(),
+    latitude: normalizeGuideOptionalNumber(item.latitude),
+    longitude: normalizeGuideOptionalNumber(item.longitude)
+  };
+}
+
 async function getGuideData() {
-  const [guides, announcements] = await Promise.all([
-    readList('conference_guides', null, 'sort'),
-    readList('conference_announcements', null, 'sort')
-  ]);
+  const guides = await readList('conference_guides', null, 'sort');
 
   return {
     title: '大会指南',
-    sections: guides.filter((item) => !String(item.moduleKey || '').startsWith('service_')),
-    announcements,
-    serviceLinks: guides.filter((item) => String(item.moduleKey || '').startsWith('service_'))
+    subtitle: '先解决到场、签到、联络，再看详细 FAQ',
+    cards: guides
+      .map((item) => normalizeGuideCard(item))
+      .filter((item) => item.cardKey && item.status.toLowerCase() !== 'draft')
   };
 }
 

@@ -1,6 +1,9 @@
 const DEFAULT_CONFERENCE_ERROR_MESSAGE = '\u5927\u4f1a\u670d\u52a1\u6682\u4e0d\u53ef\u7528';
 const localConference = require('./local-conference');
 const {
+  buildGuideViewModel
+} = require('./guide-view');
+const {
   isDevtools
 } = require('./auth');
 
@@ -62,6 +65,19 @@ function getAdmissionSnapshot() {
   return localConference.getAdmissionSnapshot();
 }
 
+function hasGuideViewContent(viewModel) {
+  if (!viewModel || typeof viewModel !== 'object') {
+    return false;
+  }
+
+  return Boolean(
+    viewModel.mapCard
+    || (Array.isArray(viewModel.noticeCards) && viewModel.noticeCards.length > 0)
+    || (Array.isArray(viewModel.faqCards) && viewModel.faqCards.length > 0)
+    || (Array.isArray(viewModel.serviceCards) && viewModel.serviceCards.length > 0)
+  );
+}
+
 function lookupAdmission(payload = {}) {
   if (shouldUseLocalAdmissionLookup(payload)) {
     return localConference.lookupAdmission(payload);
@@ -70,8 +86,24 @@ function lookupAdmission(payload = {}) {
   return callConference('lookupAdmission', payload);
 }
 
-function getGuideData() {
-  return localConference.getGuideData();
+async function getGuideData() {
+  const buildLocalGuide = () => localConference.getGuideData().then((data) => buildGuideViewModel(data));
+
+  if (!canUseCloudCallFunction()) {
+    return buildLocalGuide();
+  }
+
+  try {
+    const remoteGuide = await callConference('getGuideData');
+    const remoteGuideViewModel = buildGuideViewModel(remoteGuide);
+    if (hasGuideViewContent(remoteGuideViewModel)) {
+      return remoteGuideViewModel;
+    }
+  } catch (error) {
+    // Fall back to local conference content below.
+  }
+
+  return buildLocalGuide();
 }
 
 function getWelfareData() {

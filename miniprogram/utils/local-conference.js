@@ -3,11 +3,15 @@ const {
   admissionDemoRecords
 } = require('../data/conference/admission-demo');
 const guideFaqContent = require('../data/conference/guide-faq-content');
+const venueMapContent = require('../data/conference/venue-map-content');
 const welfareContent = require('../data/conference/welfare-content');
 const {
   normalizeAdmissionPhone,
   buildAdmissionLookupResult
 } = require('./local-admission');
+const {
+  createVenueMapViewModel
+} = require('./venue-map');
 const MANUAL_PHONE_REQUIRED_MESSAGE = '\u8bf7\u8f93\u5165 11 \u4f4d\u62a5\u540d\u624b\u673a\u53f7';
 const LOCAL_PHONE_CODE_LOOKUP_MESSAGE = '\u5f53\u524d\u4e3a\u672c\u5730\u6f14\u793a\u73af\u5883\uff0c\u8bf7\u6539\u7528\u624b\u52a8\u8f93\u5165\u62a5\u540d\u624b\u673a\u53f7\u67e5\u8be2';
 const WELFARE_NOT_FOUND_MESSAGE = '\u798f\u5229\u4fe1\u606f\u4e0d\u5b58\u5728';
@@ -97,7 +101,9 @@ async function lookupAdmission(payload = {}) {
 }
 
 async function getGuideData() {
-  return cloneData(guideFaqContent);
+  const guideData = cloneData(guideFaqContent);
+  guideData.venueMap = createVenueMapViewModel(cloneData(venueMapContent));
+  return guideData;
 }
 
 async function getWelfareData() {

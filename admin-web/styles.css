@@ -60,6 +60,33 @@ body {
   margin-bottom: 12px;
 }
 
+.admin-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-view-tab {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid #dbe2ef;
+  background: #fff;
+  color: #0f172a;
+  transition: all 0.2s ease;
+}
+
+.admin-view-tab.is-active {
+  background: #07c160;
+  border-color: #07c160;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(7, 193, 96, 0.2);
+}
+
+.admin-view-panel {
+  display: block;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -550,6 +577,98 @@ button {
   margin-top: 12px;
 }
 
+.operation-dashboard-shell {
+  margin-bottom: 28px;
+  padding: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  background: #f8fbff;
+}
+
+.operation-dashboard-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.operation-dashboard-section + .operation-dashboard-section {
+  margin-top: 20px;
+}
+
+.dashboard-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.dashboard-card-grid--compact {
+  margin-top: 12px;
+}
+
+.dashboard-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.dashboard-card__label {
+  color: #475569;
+  font-size: 13px;
+}
+
+.dashboard-card__value {
+  margin-top: 8px;
+  color: #0f172a;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.dashboard-card__meta {
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.dashboard-trend-table {
+  margin-top: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.dashboard-trend-row {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+}
+
+.dashboard-trend-row:nth-child(even) {
+  background: #f8fafc;
+}
+
+.dashboard-trend-row--head {
+  font-weight: 600;
+  background: #e2e8f0;
+}
+
+.dashboard-note-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
+}
+
+.dashboard-empty {
+  padding: 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #64748b;
+}
+
 @media (max-width: 768px) {
   .app {
     padding: 12px;
@@ -558,6 +677,15 @@ button {
   .app-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .admin-view-tabs {
+    gap: 8px;
+  }
+
+  .admin-view-tab {
+    width: 100%;
+    text-align: center;
   }
 
   .grid {

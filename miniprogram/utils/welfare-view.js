@@ -21,7 +21,11 @@ function buildWelfareViewModel(payload = {}) {
           ...safeItem,
           buttonState,
           buttonDisabled: buttonState !== 'claim',
-          buttonText: buttonState === 'claimed' ? '已领取' : buttonState === 'pending' ? '即将开放' : '立即领取'
+          buttonText: buttonState === 'claimed'
+            ? '已领取'
+            : buttonState === 'pending'
+              ? (safeItem.pendingText || '即将开放')
+              : (safeItem.actionText || '立即领取')
         };
       })
   };

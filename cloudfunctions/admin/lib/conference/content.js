@@ -32,6 +32,34 @@ function normalizeNumber(value, fallback = 0) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function normalizeOptionalNumber(value) {
+  if (value === '' || value === null || value === undefined) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function inferGuideCardType(moduleKey) {
+  const normalizedModuleKey = trimString(moduleKey).toLowerCase();
+  if (!normalizedModuleKey) {
+    return 'faq';
+  }
+  if (normalizedModuleKey.startsWith('service_')) {
+    return 'service_qr';
+  }
+  if (normalizedModuleKey.includes('qr')) {
+    return 'service_qr';
+  }
+  if (normalizedModuleKey.includes('map')) {
+    return 'map';
+  }
+  if (normalizedModuleKey.includes('faq') || normalizedModuleKey.includes('qa')) {
+    return 'faq';
+  }
+  return 'faq';
+}
+
 function normalizeEntryPatch(value = {}) {
   const patch = {};
 
@@ -78,12 +106,31 @@ function normalizeConferenceHomeConfig(payload = {}) {
 }
 
 function normalizeConferenceGuideItem(payload = {}) {
+  const moduleKey = trimString(payload.moduleKey);
+  const cardKey = trimString(payload.cardKey) || moduleKey;
+  const cardType = trimString(payload.cardType) || inferGuideCardType(moduleKey);
+  const groupKey = trimString(payload.groupKey) || cardType;
+
   return {
-    moduleKey: trimString(payload.moduleKey),
+    moduleKey,
+    cardKey,
+    cardType,
     title: trimString(payload.title),
+    summary: trimString(payload.summary),
     content: trimString(payload.content),
+    imageUrl: trimString(payload.imageUrl),
     sort: normalizeNumber(payload.sort, 0),
-    status: trimString(payload.status) || 'draft'
+    status: trimString(payload.status) || 'draft',
+    badgeText: trimString(payload.badgeText),
+    isPinned: normalizeBoolean(payload.isPinned, false),
+    isDefaultExpanded: normalizeBoolean(payload.isDefaultExpanded, false),
+    groupKey,
+    contactName: trimString(payload.contactName),
+    contactRole: trimString(payload.contactRole),
+    actionLabel: trimString(payload.actionLabel),
+    address: trimString(payload.address),
+    latitude: normalizeOptionalNumber(payload.latitude),
+    longitude: normalizeOptionalNumber(payload.longitude)
   };
 }
 

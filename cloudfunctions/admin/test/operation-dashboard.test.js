@@ -21,6 +21,7 @@ function createRangeCommand(op, value) {
 
 function createFakeAdminDb({ pageSize = 2 } = {}) {
   const collections = new Map();
+  const getFailures = new Map();
 
   const ensureCollection = (name) => {
     if (!collections.has(name)) {
@@ -51,6 +52,12 @@ function createFakeAdminDb({ pageSize = 2 } = {}) {
     return matchValue(doc[key], query[key]);
   });
 
+  const maybeThrowGet = (name) => {
+    if (getFailures.has(name)) {
+      throw new Error(getFailures.get(name));
+    }
+  };
+
   return {
     db: {
       command: {
@@ -70,46 +77,57 @@ function createFakeAdminDb({ pageSize = 2 } = {}) {
       },
       collection(name) {
         ensureCollection(name);
+        const createQueryApi = (query = {}) => {
+          const state = {
+            skip: 0,
+            limit: pageSize,
+            sortField: '',
+            sortOrder: 'asc'
+          };
+          return {
+            limit(value) {
+              state.limit = Number(value);
+              return this;
+            },
+            skip(value) {
+              state.skip = Number(value);
+              return this;
+            },
+            orderBy(field, order) {
+              state.sortField = field;
+              state.sortOrder = order || 'asc';
+              return this;
+            },
+            async get() {
+              maybeThrowGet(name);
+              const docs = ensureCollection(name)
+                .filter((doc) => matchesQuery(doc, query))
+                .sort((left, right) => {
+                  if (!state.sortField) return 0;
+                  if (left[state.sortField] === right[state.sortField]) return 0;
+                  const direction = state.sortOrder === 'desc' ? -1 : 1;
+                  return left[state.sortField] > right[state.sortField] ? direction : -direction;
+                });
+              return {
+                data: docs.slice(state.skip, state.skip + Math.min(state.limit, pageSize)).map(clone)
+              };
+            }
+          };
+        };
         return {
           where(query) {
-            const state = {
-              skip: 0,
-              limit: pageSize,
-              sortField: '',
-              sortOrder: 'asc'
-            };
-            return {
-              limit(value) {
-                state.limit = Number(value);
-                return this;
-              },
-              skip(value) {
-                state.skip = Number(value);
-                return this;
-              },
-              orderBy(field, order) {
-                state.sortField = field;
-                state.sortOrder = order || 'asc';
-                return this;
-              },
-              async get() {
-                const docs = ensureCollection(name)
-                  .filter((doc) => matchesQuery(doc, query))
-                  .sort((left, right) => {
-                    if (!state.sortField) return 0;
-                    if (left[state.sortField] === right[state.sortField]) return 0;
-                    const direction = state.sortOrder === 'desc' ? -1 : 1;
-                    return left[state.sortField] > right[state.sortField] ? direction : -direction;
-                  });
-                return {
-                  data: docs.slice(state.skip, state.skip + Math.min(state.limit, pageSize)).map(clone)
-                };
-              }
-            };
+            return createQueryApi(query);
+          },
+          orderBy(field, order) {
+            return createQueryApi({}).orderBy(field, order);
+          },
+          limit(value) {
+            return createQueryApi({}).limit(value);
           },
           doc(id) {
             return {
               async get() {
+                maybeThrowGet(name);
                 const doc = ensureCollection(name).find((item) => item._id === id);
                 if (!doc) {
                   throw new Error('document not found');
@@ -129,6 +147,9 @@ function createFakeAdminDb({ pageSize = 2 } = {}) {
         _id: doc._id || `${name}-${index + 1}`,
         ...clone(doc)
       })));
+    },
+    failCollectionReads(name, message) {
+      getFailures.set(name, message || 'simulated get failure');
     }
   };
 }
@@ -218,10 +239,14 @@ test('buildOperationDashboardData merges event metrics and business facts into s
     ],
     eventRows: [
       { eventDate: '2026-04-01', eventKey: 'app_visit', scope: 'global', openid: 'o-1' },
+      { eventDate: '2026-04-01', eventKey: 'app_visit', scope: 'global', openid: 'o-1' },
       { eventDate: '2026-04-01', eventKey: 'app_visit', scope: 'global', openid: 'o-2' },
       { eventDate: '2026-04-02', eventKey: 'app_visit', scope: 'global', openid: 'o-2' },
       { eventDate: '2026-04-02', eventKey: 'auth_profile_completed', scope: 'global', openid: 'o-1' },
-      { eventDate: '2026-04-02', eventKey: 'conference_entry_click', scope: 'conference', openid: 'o-1' }
+      { eventDate: '2026-04-02', eventKey: 'conference_entry_click', scope: 'conference', openid: 'o-1' },
+      { eventDate: '2026-04-02', eventKey: 'conference_entry_click', scope: 'conference', openid: 'o-1' },
+      { eventDate: '2026-04-02', eventKey: 'conference_trial_click', scope: 'conference', openid: 'o-1' },
+      { eventDate: '2026-04-02', eventKey: 'conference_trial_click', scope: 'conference', openid: 'o-1' }
     ],
     identityRows: [
       {
@@ -243,24 +268,33 @@ test('buildOperationDashboardData merges event metrics and business facts into s
   });
 
   assert.equal(dashboard.global.summary.app_visit_uv.value, 2);
+  assert.equal(dashboard.global.summary.app_visit_uv.count, 4);
   assert.equal(dashboard.global.summary.auth_profile_completed_uv.value, 1);
+  assert.equal(dashboard.global.summary.auth_profile_completed_uv.count, 1);
   assert.equal(dashboard.conference.summary.conference_matched_user_uv.value, 2);
   assert.equal(dashboard.conference.summary.conference_multi_ticket_user_uv.value, 1);
   assert.equal(dashboard.conference.summary.conference_whitelist_user_uv.value, 1);
+  assert.equal(dashboard.conference.summary.conference_trial_click_uv.count, 2);
   assert.equal(dashboard.conference.summary.conference_claim_success_uv.value, 1);
   assert.equal(dashboard.conference.funnel.conference_entry_click_uv.value, 1);
+  assert.equal(dashboard.conference.funnel.conference_entry_click_uv.count, 2);
   assert.equal(dashboard.conference.trend.length, 2);
   assert.equal(dashboard.conference.trend[0].conference_trial_click_uv, 0);
+  assert.equal(dashboard.global.trend[0].app_visit_count, 3);
+  assert.equal(dashboard.global.trend[1].auth_profile_completed_count, 1);
+  assert.equal(dashboard.conference.trend[1].conference_entry_click_count, 2);
+  assert.equal(dashboard.conference.trend[1].conference_trial_click_count, 2);
 });
 
 test('getOperationDashboardData returns the merged dashboard payload from the admin cloud function', async () => {
-  const fixture = createFakeAdminDb({ pageSize: 2 });
+  const fixture = createFakeAdminDb({ pageSize: 10 });
   fixture.seed('admin_sessions', [
     { _id: 'session-1', token: 'admin-token', username: 'admin', expiresAt: Date.now() + 60_000 }
   ]);
   fixture.seed('operation_analytics_events', [
     { _id: 'e1', eventDate: '2026-04-01', eventKey: 'app_visit', scope: 'global', openid: 'o-1' },
-    { _id: 'e2', eventDate: '2026-04-02', eventKey: 'conference_entry_click', scope: 'conference', openid: 'o-1' }
+    { _id: 'e2', eventDate: '2026-04-02', eventKey: 'conference_entry_click', scope: 'conference', openid: 'o-1' },
+    { _id: 'e3', eventDate: '2026-04-02', eventKey: 'conference_entry_click', scope: 'conference', openid: 'o-1' }
   ]);
   fixture.seed('operation_analytics_daily', [
     {
@@ -304,9 +338,36 @@ test('getOperationDashboardData returns the merged dashboard payload from the ad
 
     assert.equal(result.code, 0, JSON.stringify(result));
     assert.equal(result.data.global.summary.app_visit_uv.value, 1);
+    assert.equal(result.data.global.summary.app_visit_uv.count, 1);
     assert.equal(result.data.conference.summary.conference_matched_user_uv.value, 1);
     assert.equal(result.data.conference.funnel.conference_entry_click_uv.value, 1);
+    assert.equal(result.data.conference.funnel.conference_entry_click_uv.count, 2);
+    const latestConferenceTrend = result.data.conference.trend.find((row) => row.date === '2026-04-02');
+    assert.ok(latestConferenceTrend);
+    assert.equal(latestConferenceTrend.conference_entry_click_count, 2);
     assert.equal(result.data.range.rangeType, '7d');
+  } finally {
+    admin.restore();
+  }
+});
+
+test('getConferenceConsoleData falls back when home config main doc uses cloudbase missing-doc wording', async () => {
+  const fixture = createFakeAdminDb();
+  fixture.seed('admin_sessions', [
+    { _id: 'session-1', token: 'admin-token', username: 'admin', expiresAt: Date.now() + 60_000 }
+  ]);
+  fixture.failCollectionReads('conference_home_config', 'document with _id main does not exist');
+
+  const admin = loadAdminMain(fixture.db);
+
+  try {
+    const result = await admin.main({
+      action: 'getConferenceConsoleData',
+      adminToken: 'admin-token'
+    });
+
+    assert.equal(result.code, 0, JSON.stringify(result));
+    assert.ok(result.data.homeConfig);
   } finally {
     admin.restore();
   }

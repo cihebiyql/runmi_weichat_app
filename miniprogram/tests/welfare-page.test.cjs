@@ -58,23 +58,37 @@ test('welfare template exposes disabled and loading feedback for claim button', 
   assert.ok(template.includes('disabled="{{item.buttonDisabled || item.isClaiming}}"'));
 });
 
-test('repeated taps on the same welfare item only trigger one claim request while pending', async () => {
+test('preview welfare action only toasts, keeps CTA copy, and clears claiming state', async (t) => {
   let claimCalls = 0;
+  let getWelfareDataCalls = 0;
   let resolveClaim;
+  let toastArgs;
   const claimPromise = new Promise((resolve) => {
     resolveClaim = resolve;
   });
 
+  global.wx = {
+    showToast(args) {
+      toastArgs = args;
+    }
+  };
+  t.after(() => {
+    delete global.wx;
+  });
+
   const page = createPageInstance({
-    getWelfareData: async () => ({
-      title: '进化岛福利',
-      items: [
-        { welfareKey: 'trial', title: '试学福利', isOpen: true, claimed: true }
-      ]
-    }),
+    getWelfareData: async () => {
+      getWelfareDataCalls += 1;
+      return {
+        title: '进化岛福利',
+        items: [
+          { welfareKey: 'trial-entry', title: '试学入口', isOpen: true, claimed: true }
+        ]
+      };
+    },
     claimWelfare: async ({ welfareKey }) => {
       claimCalls += 1;
-      assert.equal(welfareKey, 'trial');
+      assert.equal(welfareKey, 'trial-entry');
       return claimPromise;
     }
   });
@@ -84,11 +98,11 @@ test('repeated taps on the same welfare item only trigger one claim request whil
       title: '进化岛福利',
       items: [
         {
-          welfareKey: 'trial',
-          title: '试学福利',
+          welfareKey: 'trial-entry',
+          title: '试学入口',
           buttonState: 'claim',
           buttonDisabled: false,
-          buttonText: '立即领取',
+          buttonText: '查看说明',
           isClaiming: false
         }
       ]
@@ -98,14 +112,14 @@ test('repeated taps on the same welfare item only trigger one claim request whil
   const firstTap = page.onTapClaim({
     currentTarget: {
       dataset: {
-        key: 'trial'
+        key: 'trial-entry'
       }
     }
   });
   const secondTap = page.onTapClaim({
     currentTarget: {
       dataset: {
-        key: 'trial'
+        key: 'trial-entry'
       }
     }
   });
@@ -115,9 +129,22 @@ test('repeated taps on the same welfare item only trigger one claim request whil
   assert.equal(claimCalls, 1);
   assert.equal(page.data.viewModel.items[0].isClaiming, true);
 
-  resolveClaim();
+  resolveClaim({
+    welfareKey: 'trial-entry',
+    claimStatus: 'preview',
+    toastMessage: '查看说明'
+  });
 
   await Promise.all([firstTap, secondTap]);
+
   assert.equal(claimCalls, 1);
-  assert.equal(page.data.viewModel.items[0].buttonState, 'claimed');
+  assert.equal(getWelfareDataCalls, 0);
+  assert.deepEqual(toastArgs, {
+    title: '查看说明',
+    icon: 'none'
+  });
+  assert.equal(page.data.viewModel.items[0].buttonState, 'claim');
+  assert.equal(page.data.viewModel.items[0].buttonText, '查看说明');
+  assert.equal(page.data.viewModel.items[0].isClaiming, false);
+  assert.deepEqual(page.data.claimingKeyMap, {});
 });

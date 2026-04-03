@@ -568,11 +568,15 @@ const normalizeConferenceAnnouncementItem = (payload = {}) => ({
   status: trimConferenceString(payload.status) || 'published'
 });
 
-const isDocumentNotFound = (error) => Boolean(
-  error
-  && typeof error.message === 'string'
-  && /document not found/i.test(error.message)
-);
+const isDocumentNotFound = (error) => {
+  const message = error && typeof error.message === 'string'
+    ? error.message
+    : '';
+  return Boolean(
+    /document not found/i.test(message)
+    || /document with _id .* does not exist/i.test(message)
+  );
+};
 
 const ensureConferenceConsoleCollections = async () => {
   await conferenceStore.ensureConferenceCollections(db);
@@ -750,15 +754,15 @@ const saveConferenceGuideAction = async (payload = {}) => {
   await ensureConferenceConsoleCollections();
   const guidePayload = payload.guide || payload;
   const guide = normalizeConferenceGuideItem(guidePayload);
-  if (!guide.moduleKey) {
-    const err = new Error('moduleKey required');
+  if (!guide.cardKey && !guide.moduleKey) {
+    const err = new Error('cardKey required');
     err.code = 400;
     throw err;
   }
 
   const docId = buildConferenceDocId({
     explicitId: guidePayload._id || payload.guideId || payload.id,
-    key: guide.moduleKey,
+    key: guide.cardKey || guide.moduleKey,
     prefix: 'guide'
   });
   const current = await readConferenceDoc(CONFERENCE_ADMIN_COLLECTIONS.guides, docId);

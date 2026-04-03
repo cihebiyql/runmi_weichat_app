@@ -1,4 +1,3 @@
-const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1000;
 const SHANGHAI_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
@@ -7,26 +6,112 @@ const SHANGHAI_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
 });
 
 const GLOBAL_CARD_DEFS = [
-  ['app_visit_uv', '小程序访问人数', 'event'],
-  ['auth_profile_completed_uv', '登录人数', 'event']
+  {
+    key: 'app_visit_uv',
+    label: '小程序访问人数',
+    source: 'event',
+    scope: 'global',
+    eventKey: 'app_visit',
+    countKey: 'app_visit_count'
+  },
+  {
+    key: 'auth_profile_completed_uv',
+    label: '登录人数',
+    source: 'event',
+    scope: 'global',
+    eventKey: 'auth_profile_completed',
+    countKey: 'auth_profile_completed_count'
+  }
 ];
 
 const CONFERENCE_CARD_DEFS = [
-  ['conference_matched_user_uv', '匹配票务人数', 'business'],
-  ['conference_multi_ticket_user_uv', '多票用户人数', 'business'],
-  ['conference_whitelist_user_uv', '白名单用户人数', 'business'],
-  ['conference_trial_click_uv', '试用领取点击人数', 'event'],
-  ['conference_xiaoe_jump_uv', '小鹅通跳转人数', 'event'],
-  ['conference_claim_success_uv', '领取成功人数', 'business'],
-  ['conference_wecom_click_uv', '企微点击人数', 'event'],
-  ['conference_material_access_uv', '资料访问人数', 'event']
+  {
+    key: 'conference_matched_user_uv',
+    label: '匹配票务人数',
+    source: 'business'
+  },
+  {
+    key: 'conference_multi_ticket_user_uv',
+    label: '多票用户人数',
+    source: 'business'
+  },
+  {
+    key: 'conference_whitelist_user_uv',
+    label: '白名单用户人数',
+    source: 'business'
+  },
+  {
+    key: 'conference_trial_click_uv',
+    label: '试学领取点击人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_trial_click',
+    countKey: 'conference_trial_click_count'
+  },
+  {
+    key: 'conference_xiaoe_jump_uv',
+    label: '小鹅通跳转人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_xiaoe_jump',
+    countKey: 'conference_xiaoe_jump_count'
+  },
+  {
+    key: 'conference_claim_success_uv',
+    label: '领取成功人数',
+    source: 'business'
+  },
+  {
+    key: 'conference_wecom_click_uv',
+    label: '企微点击人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_wecom_click',
+    countKey: 'conference_wecom_click_count'
+  },
+  {
+    key: 'conference_material_access_uv',
+    label: '资料访问人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_material_access',
+    countKey: 'conference_material_access_count'
+  }
 ];
 
 const FUNNEL_CARD_DEFS = [
-  ['conference_entry_click_uv', '年中大课入口点击人数', 'event'],
-  ['conference_admission_page_uv', '我的入场访问人数', 'event'],
-  ['conference_guide_page_uv', '大会指南访问人数', 'event'],
-  ['conference_welfare_page_uv', '进化岛福利访问人数', 'event']
+  {
+    key: 'conference_entry_click_uv',
+    label: '年中大课入口点击人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_entry_click',
+    countKey: 'conference_entry_click_count'
+  },
+  {
+    key: 'conference_admission_page_uv',
+    label: '我的入场访问人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_admission_page_show',
+    countKey: 'conference_admission_page_count'
+  },
+  {
+    key: 'conference_guide_page_uv',
+    label: '大会指南访问人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_guide_page_show',
+    countKey: 'conference_guide_page_count'
+  },
+  {
+    key: 'conference_welfare_page_uv',
+    label: '进化岛福利访问人数',
+    source: 'event',
+    scope: 'conference',
+    eventKey: 'conference_welfare_page_show',
+    countKey: 'conference_welfare_page_count'
+  }
 ];
 
 function toShanghaiDateKey(input) {
@@ -118,6 +203,16 @@ function distinctCount(rows, identityField, predicate) {
   return seen.size;
 }
 
+function countRows(rows, predicate) {
+  let total = 0;
+  rows.forEach((row) => {
+    if (predicate(row)) {
+      total += 1;
+    }
+  });
+  return total;
+}
+
 function mergeTrendMetrics(baseRows, dailyRows, scope, metricKeys) {
   const index = new Map(baseRows.map((row) => [row.date, { ...row }]));
 
@@ -149,14 +244,39 @@ function mergeBusinessTrend(baseRows, rows, dateField, specs) {
   return nextRows;
 }
 
-function buildCardMap(definitions, values) {
-  return definitions.reduce((accumulator, [metricKey, label, source]) => {
-    accumulator[metricKey] = {
-      key: metricKey,
-      label,
-      source,
-      value: Number(values[metricKey]) || 0
+function eventRowDateKey(row) {
+  return toShanghaiDateKey(row && (row.eventDate || row.eventAt || row.createdAt));
+}
+
+function mergeEventCountTrend(baseRows, eventRows, definitions) {
+  const nextRows = baseRows.map((row) => ({ ...row }));
+
+  nextRows.forEach((trendRow) => {
+    definitions.forEach((definition) => {
+      if (!definition.countKey || !definition.eventKey) return;
+      trendRow[definition.countKey] = countRows(eventRows, (row) => {
+        return eventRowDateKey(row) === trendRow.date
+          && row.eventKey === definition.eventKey
+          && row.scope === definition.scope;
+      });
+    });
+  });
+
+  return nextRows;
+}
+
+function buildCardMap(definitions, values, counts = {}) {
+  return definitions.reduce((accumulator, definition) => {
+    const card = {
+      key: definition.key,
+      label: definition.label,
+      source: definition.source,
+      value: Number(values[definition.key]) || 0
     };
+    if (Object.prototype.hasOwnProperty.call(counts, definition.key)) {
+      card.count = Number(counts[definition.key]) || 0;
+    }
+    accumulator[definition.key] = card;
     return accumulator;
   }, {});
 }
@@ -174,20 +294,38 @@ function latestTimestamp(rows, fields = ['updatedAt', 'createdAt', 'claimedAt', 
   return latest;
 }
 
-function buildOperationDashboardData({ range, eventRows = [], dailyRows = [], identityRows = [], claimRows = [] }) {
-  const conferenceEventMetricKeys = [
-    ...CONFERENCE_CARD_DEFS.map(([metricKey]) => metricKey),
-    ...FUNNEL_CARD_DEFS.map(([metricKey]) => metricKey)
-  ];
+function buildEventSummary(rows, definitions) {
+  const values = {};
+  const counts = {};
 
-  const globalSummaryValues = {
-    app_visit_uv: distinctCount(eventRows, 'openid', (row) => row.eventKey === 'app_visit' && row.scope === 'global'),
-    auth_profile_completed_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'auth_profile_completed' && row.scope === 'global'
-    )
-  };
+  definitions.forEach((definition) => {
+    values[definition.key] = distinctCount(rows, 'openid', (row) => {
+      return row.eventKey === definition.eventKey && row.scope === definition.scope;
+    });
+    counts[definition.key] = countRows(rows, (row) => {
+      return row.eventKey === definition.eventKey && row.scope === definition.scope;
+    });
+  });
+
+  return { values, counts };
+}
+
+function metricKeysForTrend(definitions) {
+  return definitions.flatMap((definition) => {
+    if (definition.countKey) {
+      return [definition.key, definition.countKey];
+    }
+    return [definition.key];
+  });
+}
+
+function buildOperationDashboardData({ range, eventRows = [], dailyRows = [], identityRows = [], claimRows = [] }) {
+  const globalEventSummary = buildEventSummary(eventRows, GLOBAL_CARD_DEFS);
+  const conferenceEventDefinitions = [
+    ...CONFERENCE_CARD_DEFS.filter((definition) => definition.source === 'event'),
+    ...FUNNEL_CARD_DEFS
+  ];
+  const conferenceEventSummary = buildEventSummary(eventRows, conferenceEventDefinitions);
 
   const conferenceSummaryValues = {
     conference_matched_user_uv: distinctCount(identityRows, 'phone', (row) => Number(row && row.ticketCount) > 0),
@@ -197,85 +335,55 @@ function buildOperationDashboardData({ range, eventRows = [], dailyRows = [], id
       'phone',
       (row) => /whitelist/i.test(String((row && row.matchSource) || ''))
     ),
-    conference_trial_click_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_trial_click' && row.scope === 'conference'
-    ),
-    conference_xiaoe_jump_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_xiaoe_jump' && row.scope === 'conference'
-    ),
+    conference_trial_click_uv: conferenceEventSummary.values.conference_trial_click_uv,
+    conference_xiaoe_jump_uv: conferenceEventSummary.values.conference_xiaoe_jump_uv,
     conference_claim_success_uv: distinctCount(
       claimRows,
       'openid',
       (row) => String((row && row.claimStatus) || '') === 'claimed'
     ),
-    conference_wecom_click_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_wecom_click' && row.scope === 'conference'
-    ),
-    conference_material_access_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_material_access' && row.scope === 'conference'
-    )
+    conference_wecom_click_uv: conferenceEventSummary.values.conference_wecom_click_uv,
+    conference_material_access_uv: conferenceEventSummary.values.conference_material_access_uv
   };
 
   const funnelValues = {
-    conference_entry_click_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_entry_click' && row.scope === 'conference'
-    ),
-    conference_admission_page_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_admission_page_show' && row.scope === 'conference'
-    ),
-    conference_guide_page_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_guide_page_show' && row.scope === 'conference'
-    ),
-    conference_welfare_page_uv: distinctCount(
-      eventRows,
-      'openid',
-      (row) => row.eventKey === 'conference_welfare_page_show' && row.scope === 'conference'
-    )
+    conference_entry_click_uv: conferenceEventSummary.values.conference_entry_click_uv,
+    conference_admission_page_uv: conferenceEventSummary.values.conference_admission_page_uv,
+    conference_guide_page_uv: conferenceEventSummary.values.conference_guide_page_uv,
+    conference_welfare_page_uv: conferenceEventSummary.values.conference_welfare_page_uv
   };
 
-  const globalTrend = mergeTrendMetrics(
-    createEmptyTrend(range, GLOBAL_CARD_DEFS.map(([metricKey]) => metricKey)),
+  let globalTrend = mergeTrendMetrics(
+    createEmptyTrend(range, metricKeysForTrend(GLOBAL_CARD_DEFS)),
     dailyRows,
     'global',
-    GLOBAL_CARD_DEFS.map(([metricKey]) => metricKey)
+    GLOBAL_CARD_DEFS.map((definition) => definition.key)
   );
+  globalTrend = mergeEventCountTrend(globalTrend, eventRows, GLOBAL_CARD_DEFS);
 
-  const conferenceTrendWithEvents = mergeTrendMetrics(
-    createEmptyTrend(range, conferenceEventMetricKeys),
+  let conferenceTrend = mergeTrendMetrics(
+    createEmptyTrend(range, metricKeysForTrend([...CONFERENCE_CARD_DEFS, ...FUNNEL_CARD_DEFS])),
     dailyRows,
     'conference',
-    conferenceEventMetricKeys
+    conferenceEventDefinitions.map((definition) => definition.key)
   );
-
-  const conferenceTrend = mergeBusinessTrend(
-    mergeBusinessTrend(
-      conferenceTrendWithEvents,
-      identityRows,
-      'createdAt',
+  conferenceTrend = mergeEventCountTrend(conferenceTrend, eventRows, conferenceEventDefinitions);
+  conferenceTrend = mergeBusinessTrend(
+    conferenceTrend,
+    identityRows,
+    'createdAt',
+    [
+      ['conference_matched_user_uv', 'phone', (row) => Number(row && row.ticketCount) > 0],
+      ['conference_multi_ticket_user_uv', 'phone', (row) => Number(row && row.ticketCount) > 1],
       [
-        ['conference_matched_user_uv', 'phone', (row) => Number(row && row.ticketCount) > 0],
-        ['conference_multi_ticket_user_uv', 'phone', (row) => Number(row && row.ticketCount) > 1],
-        [
-          'conference_whitelist_user_uv',
-          'phone',
-          (row) => /whitelist/i.test(String((row && row.matchSource) || ''))
-        ]
+        'conference_whitelist_user_uv',
+        'phone',
+        (row) => /whitelist/i.test(String((row && row.matchSource) || ''))
       ]
-    ),
+    ]
+  );
+  conferenceTrend = mergeBusinessTrend(
+    conferenceTrend,
     claimRows,
     'claimedAt',
     [
@@ -287,12 +395,16 @@ function buildOperationDashboardData({ range, eventRows = [], dailyRows = [], id
     range,
     updatedAt: latestTimestamp([...dailyRows, ...identityRows, ...claimRows, ...eventRows]),
     global: {
-      summary: buildCardMap(GLOBAL_CARD_DEFS, globalSummaryValues),
+      summary: buildCardMap(GLOBAL_CARD_DEFS, globalEventSummary.values, globalEventSummary.counts),
       trend: globalTrend
     },
     conference: {
-      summary: buildCardMap(CONFERENCE_CARD_DEFS, conferenceSummaryValues),
-      funnel: buildCardMap(FUNNEL_CARD_DEFS, funnelValues),
+      summary: buildCardMap(
+        CONFERENCE_CARD_DEFS,
+        conferenceSummaryValues,
+        conferenceEventSummary.counts
+      ),
+      funnel: buildCardMap(FUNNEL_CARD_DEFS, funnelValues, conferenceEventSummary.counts),
       trend: conferenceTrend
     },
     notes: [
@@ -300,7 +412,7 @@ function buildOperationDashboardData({ range, eventRows = [], dailyRows = [], id
       '行为型指标来自 operation_analytics_events / operation_analytics_daily',
       '票务匹配与领取成功直接读取 conference_identity_logs / conference_welfare_claims',
       '累计 UV 在所选时间范围内重新去重，趋势图按天补零输出',
-      '小鹅通跳转、企微点击、资料访问在入口未配置前可能长期为 0'
+      '事件型卡片同时展示人数与次数，业务事实型指标仅展示人数'
     ]
   };
 }

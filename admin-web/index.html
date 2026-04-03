@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>进化岛朋友圈后台</title>
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div class="app">
@@ -38,8 +38,14 @@
     </section>
 
     <section id="adminPanel" class="hidden">
-      <div class="grid">
-        <div class="card">
+      <div id="adminViewTabs" class="admin-view-tabs">
+        <button type="button" class="admin-view-tab is-active" data-view="moments">朋友圈管理</button>
+        <button type="button" class="admin-view-tab" data-view="conference">刘润年中大课运营台</button>
+      </div>
+
+      <section id="momentsView" class="admin-view-panel">
+        <div class="grid">
+          <div class="card">
           <h2>发布朋友圈</h2>
           <div class="form-row">
             <label>作者</label>
@@ -69,9 +75,9 @@
           </div>
           <button id="createPost" class="primary">发布</button>
           <span id="postStatus" class="muted"></span>
-        </div>
+          </div>
 
-        <div class="card">
+          <div class="card">
           <h2>底部工具栏配置</h2>
           <div class="form-row">
             <label>第一个按钮文案（朋友圈）</label>
@@ -128,9 +134,9 @@
           <button id="saveTabbarConfig" class="primary">保存工具栏配置</button>
           <span id="tabbarStatus" class="muted"></span>
           <p class="tip">背景图和知识红包图都会上传到云端，第二按钮跳转到本小程序页面时会读取这里的配置。</p>
-        </div>
+          </div>
 
-        <div class="card">
+          <div class="card">
           <h2>账户安全</h2>
           <div class="form-row">
             <label>旧密码</label>
@@ -142,18 +148,20 @@
           </div>
           <button id="changePassword" class="primary">修改密码</button>
           <span id="passwordStatus" class="muted"></span>
+          </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2>朋友圈列表</h2>
-          <button id="refreshPosts" class="ghost">刷新</button>
+        <div class="card">
+          <div class="card-header">
+            <h2>朋友圈列表</h2>
+            <button id="refreshPosts" class="ghost">刷新</button>
+          </div>
+          <div id="postList" class="post-list"></div>
         </div>
-        <div id="postList" class="post-list"></div>
-      </div>
+      </section>
 
-      <div id="conferenceConsole" class="card conference-card">
+      <section id="conferenceView" class="admin-view-panel hidden">
+        <div id="conferenceConsole" class="card conference-card">
         <div class="card-header">
           <h2>刘润年中大课运营台</h2>
           <div class="header-actions">
@@ -161,6 +169,46 @@
             <button id="conferenceRefreshBtn" class="ghost" type="button">刷新</button>
           </div>
         </div>
+
+        <section id="operationDashboardPanel" class="operation-dashboard-shell">
+          <div class="card-header">
+            <h3>PRD 数据看板</h3>
+            <div class="header-actions">
+              <span id="operationDashboardStatus" class="muted"></span>
+              <button id="operationDashboardRefreshBtn" class="ghost" type="button">刷新</button>
+            </div>
+          </div>
+
+          <div class="operation-dashboard-toolbar">
+            <div class="inline-actions">
+              <button id="operationDashboardPreset7d" class="ghost" type="button">最近 7 天</button>
+              <button id="operationDashboardPreset30d" class="ghost" type="button">最近 30 天</button>
+            </div>
+            <div class="inline-actions">
+              <input id="operationDashboardStartDate" type="date" />
+              <input id="operationDashboardEndDate" type="date" />
+            </div>
+            <div id="operationDashboardLastUpdated" class="muted"></div>
+          </div>
+
+          <section class="operation-dashboard-section">
+            <h4>全小程序总览</h4>
+            <div id="operationDashboardGlobalCards" class="dashboard-card-grid"></div>
+            <div id="operationDashboardGlobalTrend"></div>
+          </section>
+
+          <section class="operation-dashboard-section">
+            <h4>年中大课专项</h4>
+            <div id="operationDashboardConferenceCards" class="dashboard-card-grid"></div>
+            <div id="operationDashboardConferenceFunnel" class="dashboard-card-grid dashboard-card-grid--compact"></div>
+            <div id="operationDashboardConferenceTrend"></div>
+          </section>
+
+          <section class="operation-dashboard-section">
+            <h4>口径说明</h4>
+            <div id="operationDashboardNotes"></div>
+          </section>
+        </section>
 
         <div class="conference-grid">
           <section class="form-block">
@@ -239,28 +287,92 @@
           <section class="form-block">
             <h3>指南配置</h3>
             <input id="conferenceGuideId" type="hidden" />
-            <div class="form-row">
-              <label>moduleKey</label>
-              <input id="conferenceGuideModuleKey" type="text" placeholder="arrival / service_contact" />
+            <input id="conferenceGuideLegacyModuleKey" type="hidden" />
+            <div class="conference-subgrid">
+              <div class="form-row" data-guide-field-group="common">
+                <label>cardKey</label>
+                <input id="conferenceGuideCardKey" type="text" placeholder="venue-map / service-consult / faq-arrival" />
+              </div>
+              <div class="form-row" data-guide-field-group="common">
+                <label>卡片类型</label>
+                <select id="conferenceGuideCardType">
+                  <option value="faq">faq</option>
+                  <option value="notice">notice</option>
+                  <option value="service_qr">service_qr</option>
+                  <option value="map">map</option>
+                </select>
+              </div>
             </div>
-            <div class="form-row">
+            <div class="form-row" data-guide-field-group="common">
               <label>标题</label>
               <input id="conferenceGuideTitle" type="text" />
             </div>
-            <div class="form-row">
+            <div class="form-row" data-guide-field-group="common">
+              <label>摘要</label>
+              <textarea id="conferenceGuideSummary" rows="2" placeholder="卡片头部的辅助说明"></textarea>
+            </div>
+            <div class="form-row" data-guide-field-group="common">
               <label>内容</label>
               <textarea id="conferenceGuideContent" rows="4"></textarea>
             </div>
-            <div class="form-row">
-              <label>排序</label>
-              <input id="conferenceGuideSort" type="number" value="0" />
+            <div class="form-row" data-guide-field-group="badge">
+              <label>badgeText</label>
+              <input id="conferenceGuideBadgeText" type="text" placeholder="今日须知 / FAQ / 必看" />
             </div>
-            <div class="form-row">
-              <label>状态</label>
-              <select id="conferenceGuideStatus">
-                <option value="draft">draft</option>
-                <option value="published">published</option>
-              </select>
+            <div class="form-row" data-guide-field-group="media">
+              <label>imageUrl</label>
+              <input id="conferenceGuideImageUrl" type="text" placeholder="https://.../qr.png" />
+            </div>
+            <div class="conference-subgrid" data-guide-field-group="faq">
+              <label class="checkbox-row">
+                <input id="conferenceGuideIsPinned" type="checkbox" />
+                置顶优先展开
+              </label>
+              <label class="checkbox-row">
+                <input id="conferenceGuideIsDefaultExpanded" type="checkbox" />
+                默认展开
+              </label>
+            </div>
+            <div class="conference-subgrid" data-guide-field-group="service">
+              <div class="form-row">
+                <label>contactRole</label>
+                <input id="conferenceGuideContactRole" type="text" placeholder="课程顾问 / 会务支持" />
+              </div>
+              <div class="form-row">
+                <label>contactName</label>
+                <input id="conferenceGuideContactName" type="text" placeholder="年中大课小师妹" />
+              </div>
+              <div class="form-row">
+                <label>actionLabel</label>
+                <input id="conferenceGuideActionLabel" type="text" placeholder="复制微信号 / 扫码联系" />
+              </div>
+            </div>
+            <div class="conference-subgrid" data-guide-field-group="map">
+              <div class="form-row">
+                <label>address</label>
+                <input id="conferenceGuideAddress" type="text" placeholder="上海市长宁区新华路160号" />
+              </div>
+              <div class="form-row">
+                <label>latitude</label>
+                <input id="conferenceGuideLatitude" type="number" step="0.000001" placeholder="31.227646" />
+              </div>
+              <div class="form-row">
+                <label>longitude</label>
+                <input id="conferenceGuideLongitude" type="number" step="0.000001" placeholder="121.453743" />
+              </div>
+            </div>
+            <div class="conference-subgrid">
+              <div class="form-row" data-guide-field-group="common">
+                <label>排序</label>
+                <input id="conferenceGuideSort" type="number" value="0" />
+              </div>
+              <div class="form-row" data-guide-field-group="common">
+                <label>状态</label>
+                <select id="conferenceGuideStatus">
+                  <option value="draft">draft</option>
+                  <option value="published">published</option>
+                </select>
+              </div>
             </div>
             <div class="inline-actions">
               <button id="conferenceSaveGuideBtn" class="primary" type="button">保存指南</button>
@@ -402,7 +514,8 @@
             <div id="conferenceImportBatchList" class="conference-console-list"></div>
           </section>
         </div>
-      </div>
+        </div>
+      </section>
     </section>
   </div>
 
@@ -410,8 +523,10 @@
   <script>
     window.tcb = window.tcb || window.cloudbase;
   </script>
-  <script src="app.js?v=12"></script>
+  <script src="admin-view-routing.js?v=1"></script>
+  <script src="app.js?v=14"></script>
   <script src="conference-import-parser.js?v=1"></script>
-  <script src="conference-admin.js?v=1"></script>
+  <script src="operation-dashboard-view.js?v=3"></script>
+  <script src="conference-admin.js?v=5"></script>
 </body>
 </html>

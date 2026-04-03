@@ -1,10 +1,10 @@
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+﻿const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const auth = require('../../utils/auth');
 const FORCE_AUTH_IN_DEVTOOLS = true;
 const PENDING_LIKE_KEY = 'pendingLikePostId';
-const LEGACY_LOCATION_TEXT = '閸掓ɑ榧庤矾鏉╂稑瀵插畝娴″嘲鏅㈡稉姘便仦缂?;
-const LEGACY_LOCATION_TEXT_V2 = '閸掓ɑ榧庤矾鏉╂稑瀵插畝?;
-const DEFAULT_LOCATION_TEXT = '鏉╂稑瀵插畝娑樻櫌娑撴氨銇炵紘?;
+const LEGACY_LOCATION_TEXT = '闁告帗蓱姒у氦鐭鹃弶鈺傜☉鐎垫彃鐣濆ù鈥冲槻閺呫垺绋夊渚夸沪缂?';
+const LEGACY_LOCATION_TEXT_V2 = '闁告帗蓱姒у氦鐭鹃弶鈺傜☉鐎垫彃鐣?';
+const DEFAULT_LOCATION_TEXT = '\u6253\u5f00\u5218\u6da6\u670b\u53cb\u5708';
 const WEIBO_MEDIA_SUFFIX_RE = /(\s|\u3000)*[\u4e00-\u9fa5A-Za-z0-9_]{1,30}\u7684\u5fae\u535a(?:\u89c6\u9891|\u76f4\u64ad)(\s|\u3000)*/g;
 const GROUP_IMAGES_HINT_RE = /(?:\s|\u3000)*\[\u7ec4\u56fe\u5171\d+\u5f20\](?:\s|\u3000)*/g;
 const STORAGE_BASE_URL = 'https://636c-cloud1-2g03b7kc5ac8bbb8-1402150671.tcb.qcloud.la';
@@ -108,7 +108,7 @@ Component({
             resolve(urlMap);
           },
           fail: (error) => {
-            console.warn('閸ュ墽澧栭崷鏉挎絻閼惧嘲褰囨径杈Е:', error);
+            console.warn('闁搞儱澧芥晶鏍捶閺夋寧绲婚柤鎯у槻瑜板洦寰勬潏顐バ?', error);
             resolve({});
           }
         });
@@ -124,7 +124,7 @@ Component({
             resolve(res && res.tempFilePath ? res.tempFilePath : '');
           },
           fail: (error) => {
-            console.warn('閸ュ墽澧栨稉瀣祰婢惰精瑙?', error);
+            console.warn('闁搞儱澧芥晶鏍ㄧ▔鐎ｎ厽绁板鎯扮簿鐟?', error);
             resolve('');
           }
         });
@@ -235,11 +235,18 @@ Component({
       const startPost = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
       const diffDays = Math.round((startToday.getTime() - startPost.getTime()) / ONE_DAY_MS);
 
-      if (diffDays === 0) return '娴犲﹤銇?;
-      if (diffDays === 1) return '閺勩劌銇?;
-      if (diffDays < 30 && diffDays > 1) return `${dateObj.getDate()}閺冾櫐;
-      if (diffDays < 365) return `${dateObj.getMonth() + 1}閺?{dateObj.getDate()}閺冾櫐;
-      return `${dateObj.getFullYear()}楠?{dateObj.getMonth() + 1}閺?{dateObj.getDate()}閺冾櫐;
+      if (diffDays === 0) return '\u4eca\u5929';
+      if (diffDays === 1) return '\u6628\u5929';
+      if (diffDays < 30 && diffDays > 1) return `${dateObj.getDate()}\u65e5`;
+      if (diffDays < 365) return `${dateObj.getMonth() + 1}\u6708${dateObj.getDate()}\u65e5`;
+      return `${dateObj.getFullYear()}\u5e74${dateObj.getMonth() + 1}\u6708${dateObj.getDate()}\u65e5`;
+/*
+      if (diffDays === 0) return '濞寸姴锕ら妵?;
+      if (diffDays === 1) return '闁哄嫨鍔岄妵?;
+      if (diffDays < 30 && diffDays > 1) return `${dateObj.getDate()}闁哄喚娅?
+      if (diffDays < 365) return `${dateObj.getMonth() + 1}闁?{dateObj.getDate()}闁哄喚娅?
+      return `${dateObj.getFullYear()}妤?{dateObj.getMonth() + 1}闁?{dateObj.getDate()}闁哄喚娅?
+*/
     },
 
     onToggleContent() {
@@ -249,7 +256,7 @@ Component({
 
     onVideoError(e) {
       const detail = e && e.detail ? e.detail : {};
-      console.warn('鐟欏棝顣堕崝鐘烘祰婢惰精瑙?', {
+      console.warn('閻熸瑥妫濋。鍫曞礉閻樼儤绁板鎯扮簿鐟?', {
         postId: this.data.postData && this.data.postData.id ? this.data.postData.id : '',
         src: this.data.videoUrl || '',
         error: detail
@@ -473,7 +480,7 @@ Component({
       return {
         id: String(payload._id || payload.id || payload.commentId || ''),
         postId: String(payload.postId || ''),
-        user: String(payload.user || payload.nickname || '瀹€娑欑毌'),
+        user: String(payload.user || payload.nickname || '\u533f\u540d\u7528\u6237'),
         text: String(payload.text || payload.content || ''),
         avatarUrl: String(payload.avatarUrl || payload.avatar || ''),
         avatarFileId: String(payload.avatarFileId || ''),
@@ -542,7 +549,10 @@ Component({
     },
 
     redirectToProfileSetting() {
-      wx.showToast({ title: '鐠囧嘲鍘涚拋鍓х枂閺勭數袨閸滃苯銇旈崓?, icon: 'none' });
+/*
+      wx.showToast({ title: '閻犲洤鍢查崢娑氭媼閸撗呮瀭闁哄嫮鏁歌ⅷ闁告粌鑻妵鏃堝磽?, icon: 'none' });
+*/
+      wx.showToast({ title: '\u8bf7\u5148\u5b8c\u5584\u4e2a\u4eba\u8d44\u6599', icon: 'none' });
       this.onOpenProfile();
     },
 
@@ -560,7 +570,10 @@ Component({
         let profile = auth.normalizeProfile(event.detail.userInfo);
         if (!auth.isProfileValid(profile) && auth.isDevtools()) {
           profile = {
-            nickname: '瀵偓閸欐垼鈧懎浼愰崗椋庢暏閹?,
+/*
+            nickname: '鐎殿喒鍋撻柛娆愬灱閳ь剙鎳庢导鎰板礂妞嬪孩鏆忛柟?,
+*/
+            nickname: '\u5fae\u4fe1\u7528\u6237',
             avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200'
           };
         }
@@ -571,7 +584,7 @@ Component({
           if (callback) callback();
           return;
         }
-        wx.showToast({ title: '閺堫亣骞忛崣鏍у煂婢舵潙鍎氶弰鐢敌為敍宀冾嚞闁插秵鏌婇幒鍫熸綀', icon: 'none' });
+        wx.showToast({ title: '闁哄牜浜ｉ獮蹇涘矗閺嵮冪厒濠㈣埖娼欓崕姘跺及閻㈡晫鐐烘晬瀹€鍐惧殲闂佹彃绉甸弻濠囧箳閸喐缍€', icon: 'none' });
         return;
       }
 
@@ -582,12 +595,15 @@ Component({
         this.saveUserProfile(profile);
         this.syncDisplay();
         if (!this.isProfileValid(profile)) {
-          wx.showToast({ title: '閺堫亣骞忛崣鏍у煂婢舵潙鍎氶弰鐢敌為敍宀冾嚞闁插秵鏌婇幒鍫熸綀', icon: 'none' });
+          wx.showToast({ title: '闁哄牜浜ｉ獮蹇涘矗閺嵮冪厒濠㈣埖娼欓崕姘跺及閻㈡晫鐐烘晬瀹€鍐惧殲闂佹彃绉甸弻濠囧箳閸喐缍€', icon: 'none' });
           return;
         }
         if (callback) callback();
       } catch (err) {
-        wx.showToast({ title: '閺堫亝宸块弶鍐ㄣ仈閸嶅繑妯€缁?, icon: 'none' });
+/*
+        wx.showToast({ title: '闁哄牜浜濆鍧楀级閸愩劊浠堥柛宥呯箲濡偓缂?, icon: 'none' });
+*/
+        wx.showToast({ title: '\u83b7\u53d6\u7528\u6237\u4fe1\u606f\u5931\u8d25', icon: 'none' });
       }
     },
 
@@ -597,7 +613,7 @@ Component({
         cb && cb();
         return;
       }
-      wx.showToast({ title: '鐠囧嘲鍘涚€瑰苯鏉芥穱鈩冧紖', icon: 'none' });
+      wx.showToast({ title: '閻犲洤鍢查崢娑氣偓鐟拌嫰閺夎姤绌遍埄鍐х礀', icon: 'none' });
       this.onOpenProfile();
     },
 
@@ -654,14 +670,30 @@ Component({
               }
             });
           } else {
+/*
+/*
             const msg = result && result.message
               ? String(result.message)
-              : '閻愮绂愭径杈Е閿涘矁顕粙宥呮倵閸愬秷鐦?;
+/*
+              : '闁绘劗顢婄粋鎰緞鏉堫偉袝闁挎稑鐭侀顒傜矙瀹ュ懏鍊甸柛鎰Х閻?;
+              : '\u70b9\u8d5e\u5931\u8d25';
+*/
+            const msg = res && res.result && res.result.message
+              ? res.result.message
+              : '\u53d1\u9001\u5931\u8d25';
+            console.warn('comment add failed:', res && res.result ? res.result : res);
             wx.showToast({ title: msg, icon: 'none' });
           }
         },
         fail: (err) => {
-          const msg = err && err.errMsg ? err.errMsg : '閻愮绂愭径杈Е閿涘矁顕粙宥呮倵閸愬秷鐦?;
+/*
+/*
+/*
+/*
+          const msg = err && err.errMsg ? err.errMsg : '闁绘劗顢婄粋鎰緞鏉堫偉袝闁挎稑鐭侀顒傜矙瀹ュ懏鍊甸柛鎰Х閻?;
+*/
+          const msg = err && err.errMsg ? err.errMsg : '\u53d1\u9001\u5931\u8d25';
+          console.error('comment add failed:', err);
           wx.showToast({ title: msg, icon: 'none' });
         }
       });
@@ -696,7 +728,10 @@ Component({
 
       if (!id) return;
       if (!content) {
-        wx.showToast({ title: '鐠囩柉绶崗銉ㄧ槑鐠佸搫鍞寸€?, icon: 'none' });
+/*
+        wx.showToast({ title: '閻犲洨鏌夌欢顓㈠礂閵夈劎妲戦悹浣告惈閸炲鈧?, icon: 'none' });
+*/
+        wx.showToast({ title: '\u8bf7\u8f93\u5165\u8bc4\u8bba\u5185\u5bb9', icon: 'none' });
         return;
       }
       if (!this.isProfileValid(userProfile)) {
@@ -723,7 +758,7 @@ Component({
             const newItem = this.normalizeCommentItem({
               id: res.result.data.id || '',
               postId: String(id),
-              user: res.result.data.user || '瀹€娑欑毌',
+              user: res.result.data.user || '\u533f\u540d\u7528\u6237',
               content: res.result.data.content || content,
               avatarUrl: res.result.data.avatarUrl || userProfile.avatarUrl || '',
               avatarFileId: res.result.data.avatarFileId || userProfile.avatarFileId || '',
@@ -741,14 +776,20 @@ Component({
               });
             });
           } else {
-            const msg = res && res.result && res.result.message ? res.result.message : '閸欐垿鈧礁銇戠拹銉礉鐠囬鈼㈤崥搴″晙鐠?;
-            console.warn('鐠囧嫯顔戦崣鎴︹偓浣搞亼鐠?', res && res.result ? res.result : res);
+/*
+            const msg = res && res.result && res.result.message ? res.result.message : '闁告瑦鍨块埀顑跨閵囨垹鎷归妷顖滅閻犲洭顥撻埣銏ゅ触鎼粹€虫櫃閻?;
+            console.warn('閻犲洤瀚鎴﹀矗閹达腹鍋撴担鎼炰杭閻?', res && res.result ? res.result : res);
+*/
+            const msg = res && res.result && res.result.message
+              ? res.result.message
+              : '\u53d1\u9001\u5931\u8d25';
+            console.warn('comment add failed:', res && res.result ? res.result : res);
             wx.showToast({ title: msg, icon: 'none' });
           }
         },
         fail: (err) => {
-          const msg = err && err.errMsg ? err.errMsg : '閸欐垿鈧礁銇戠拹銉礉鐠囬鈼㈤崥搴″晙鐠?;
-          console.error('鐠囧嫯顔戦崣鎴︹偓浣搞亼鐠?', err);
+          const msg = err && err.errMsg ? err.errMsg : '\u53d1\u9001\u5931\u8d25';
+          console.error('comment add failed:', err);
           wx.showToast({ title: msg, icon: 'none' });
         },
         complete: () => {
@@ -770,7 +811,7 @@ Component({
       if (!this.isOwnComment(target)) return;
 
       wx.showActionSheet({
-        itemList: ['閸掔娀娅庣拠鍕啈'],
+        itemList: ['闁告帞濞€濞呭海鎷犻崟顕呭晥'],
         itemColor: '#fa5151',
         success: (res) => {
           if (!res || res.tapIndex !== 0) return;
@@ -796,7 +837,7 @@ Component({
         success: (res) => {
           const result = res && res.result ? res.result : {};
           if (result.code !== 0) {
-            wx.showToast({ title: result.message || '閸掔娀娅庢径杈Е閿涘矁顕粙宥呮倵閸愬秷鐦?, icon: 'none' });
+            wx.showToast({ title: result.message || '\u5220\u9664\u5931\u8d25', icon: 'none' });
             return;
           }
 
@@ -811,10 +852,10 @@ Component({
             commentsList: nextComments,
             'postData.commentCount': currentCount > 0 ? currentCount - 1 : 0
           });
-          wx.showToast({ title: '鐠囧嫯顔戝鎻掑灩闂?, icon: 'none' });
+          wx.showToast({ title: '\u5220\u9664\u6210\u529f', icon: 'none' });
         },
         fail: (err) => {
-          const msg = err && err.errMsg ? err.errMsg : '閸掔娀娅庢径杈Е閿涘矁顕粙宥呮倵閸愬秷鐦?;
+          const msg = err && err.errMsg ? err.errMsg : '\u5220\u9664\u5931\u8d25';
           wx.showToast({ title: msg, icon: 'none' });
         },
         complete: () => {
@@ -830,7 +871,7 @@ Component({
         envVersion: 'release',
         success: () => {},
         fail: () => {
-          wx.showToast({ title: '鐠哄疇娴嗘径杈Е閿涘矁顕粙宥呮倵閸愬秷鐦?, icon: 'none' });
+          wx.showToast({ title: '\u6253\u5f00\u5218\u6da6\u670b\u53cb\u5708\u5931\u8d25', icon: 'none' });
         }
       });
     },
@@ -848,7 +889,7 @@ Component({
             data: url,
             success: () => {
               wx.showToast({
-                title: '閹垫挸绱戞径杈Е閿涘矂鎽奸幒銉ュ嚒婢跺秴鍩?,
+                title: '\u5df2\u590d\u5236\u94fe\u63a5',
                 icon: 'none'
               });
             }

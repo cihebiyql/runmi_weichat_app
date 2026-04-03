@@ -6,173 +6,140 @@ const {
 } = require('../utils/guide-view');
 const guideContent = require('../data/conference/guide-content');
 
-const LABELS = {
-  guideSummary: '\u65e5\u7a0b\u3001\u4f1a\u573a\u3001\u4ea4\u901a\u3001\u7b7e\u5230\u4e0e\u73b0\u573a\u670d\u52a1',
-  latestAnnouncement: '\u6700\u65b0\u516c\u544a',
-  onSiteService: '\u73b0\u573a\u670d\u52a1',
-  conferenceInfo: '\u5927\u4f1a\u4fe1\u606f',
-  admissionInstructions: '\u5165\u573a\u8bf4\u660e',
-  transportAccommodation: '\u4ea4\u901a\u4f4f\u5bbf',
-  invoiceRefund: '\u53d1\u7968\u4e0e\u9000\u6b3e'
-};
-
-test('guide sections are sorted by sort ascending', () => {
+test('buildGuideViewModel groups card data into map, notice, faq, and service sections', () => {
   const model = buildGuideViewModel({
-    sections: [
+    title: 'Guide',
+    subtitle: 'Sub',
+    cards: [
       {
-        moduleKey: 'traffic',
-        sort: 20,
-        status: 'published'
-      },
-      {
-        moduleKey: 'schedule',
-        sort: 10,
-        status: 'published'
-      }
-    ]
-  });
-
-  assert.equal(model.sections[0].moduleKey, 'schedule');
-});
-
-test('guide sections keep section summary with real items and sort published nested entries', () => {
-  const model = buildGuideViewModel({
-    sections: [
-      {
-        sectionKey: 'admission',
-        title: LABELS.admissionInstructions,
-        content: 'Check-in summary',
-        sort: 20,
-        status: 'published',
-        items: [
-          {
-            itemKey: 'arrival-time',
-            title: 'Arrival time',
-            sort: 20,
-            status: 'published'
-          },
-          {
-            itemKey: 'draft-item',
-            title: 'Draft entry',
-            sort: 5,
-            status: 'draft'
-          },
-          {
-            itemKey: 'ticket-check',
-            title: 'Ticket check',
-            sort: 10,
-            status: 'published'
-          }
-        ]
-      }
-    ]
-  });
-
-  assert.equal(model.sections[0].summary, 'Check-in summary');
-  assert.equal(model.sections[0].hasStructuredItems, true);
-  assert.deepEqual(
-    model.sections[0].items.map((item) => item.title),
-    ['Ticket check', 'Arrival time']
-  );
-  assert.deepEqual(
-    model.sections[0].items.map((item) => item.entryKey),
-    ['ticket-check', 'arrival-time']
-  );
-});
-
-test('flat guide sections stay compatible by creating one fallback entry from content', () => {
-  const model = buildGuideViewModel({
-    sections: [
-      {
-        sectionKey: 'conference-info',
-        title: LABELS.conferenceInfo,
-        content: 'Flat content',
-        sort: 10,
-        status: 'published'
-      }
-    ]
-  });
-
-  assert.equal(model.sections[0].summary, 'Flat content');
-  assert.equal(model.sections[0].hasStructuredItems, false);
-  assert.equal(model.sections[0].items.length, 1);
-  assert.equal(model.sections[0].items[0].content, 'Flat content');
-  assert.equal(model.sections[0].items[0].entryKey, 'conference-info-summary');
-});
-
-test('duplicate-title items without explicit ids still get unique entry keys', () => {
-  const model = buildGuideViewModel({
-    sections: [
-      {
-        sectionKey: 'service',
-        title: 'Service',
-        sort: 10,
-        status: 'published',
-        items: [
-          {
-            title: 'FAQ',
-            content: 'First answer',
-            sort: 10,
-            status: 'published'
-          },
-          {
-            title: 'FAQ',
-            content: 'Second answer',
-            sort: 20,
-            status: 'published'
-          }
-        ]
-      }
-    ]
-  });
-
-  assert.deepEqual(
-    model.sections[0].items.map((item) => item.entryKey),
-    ['service-item-10-0', 'service-item-20-1']
-  );
-});
-
-test('announcements hide drafts and keep published items', () => {
-  const model = buildGuideViewModel({
-    announcements: [
-      {
-        title: 'Published announcement',
+        cardKey: 'map-main',
+        cardType: 'map',
+        title: 'Main Venue',
+        summary: 'Open the map for navigation',
+        address: 'Shanghai',
+        latitude: 31.2,
+        longitude: 121.5,
+        openLocationName: 'Main Venue Navigation',
+        openLocationAddress: 'Shanghai Navigation Address',
+        nearby: {
+          status: 'ready',
+          sections: [
+            {
+              key: 'hotel',
+              title: 'Hotels',
+              items: [
+                {
+                  name: 'Hotel A',
+                  distanceText: '500m'
+                }
+              ]
+            }
+          ]
+        },
         sort: 10,
         status: 'published'
       },
       {
-        title: 'Draft announcement',
+        cardKey: 'notice-a',
+        cardType: 'notice',
+        title: 'Check-in notice',
+        summary: 'Arrive 30 minutes early',
+        content: 'Doors open at 08:00',
         sort: 20,
-        status: 'draft'
+        status: 'published'
+      },
+      {
+        cardKey: 'faq-a',
+        cardType: 'faq',
+        title: 'How do I enter?',
+        summary: 'Use the QR ticket',
+        content: 'Show the QR code at the entrance.',
+        imageUrl: 'https://example.com/faq-a.png',
+        sort: 30,
+        status: 'published'
+      },
+      {
+        cardKey: 'service-a',
+        cardType: 'service_qr',
+        title: 'Helpdesk',
+        contactRole: 'On-site support',
+        imageUrl: 'https://example.com/helpdesk.png',
+        content: 'Scan to contact the helpdesk.',
+        sort: 40,
+        status: 'published'
       }
     ]
   });
 
-  assert.equal(model.announcements.length, 1);
-  assert.equal(model.announcements[0].title, 'Published announcement');
+  assert.equal(model.title, 'Guide');
+  assert.equal(model.subtitle, 'Sub');
+  assert.equal(model.mapCard.cardKey, 'map-main');
+  assert.equal(model.venueMap.venueName, 'Main Venue');
+  assert.equal(model.mapCard.openLocationName, 'Main Venue Navigation');
+  assert.equal(model.mapCard.openLocationAddress, 'Shanghai Navigation Address');
+  assert.equal(model.mapCard.nearby.sections.length, 1);
+  assert.equal(model.noticeCards.length, 1);
+  assert.equal(model.faqCards.length, 1);
+  assert.equal(model.serviceCards.length, 1);
+  assert.equal(model.blocks.length, 2);
+  assert.equal(model.blocks[0].type, 'text');
+  assert.equal(model.blocks[1].type, 'image');
+  assert.deepEqual(model.previewImages, ['https://example.com/faq-a.png']);
 });
 
-test('actual guide content yields required grouped detail sections with structured items and placeholders', () => {
+test('buildGuideViewModel expands at most three faq cards, prioritizing default-expanded and pinned cards', () => {
+  const model = buildGuideViewModel({
+    cards: [
+      { cardKey: 'faq-1', cardType: 'faq', title: '1', content: 'A', sort: 10, status: 'published', isPinned: true },
+      { cardKey: 'faq-2', cardType: 'faq', title: '2', content: 'B', sort: 20, status: 'published', isDefaultExpanded: true },
+      { cardKey: 'faq-3', cardType: 'faq', title: '3', content: 'C', sort: 30, status: 'published', isPinned: true },
+      { cardKey: 'faq-4', cardType: 'faq', title: '4', content: 'D', sort: 40, status: 'published', isPinned: true }
+    ]
+  });
+
+  assert.deepEqual(
+    model.faqCards.filter((item) => item.expanded).map((item) => item.cardKey),
+    ['faq-1', 'faq-3', 'faq-4']
+  );
+  assert.equal(model.faqCards[1].expanded, false);
+});
+
+test('buildGuideViewModel maps legacy announcements, sections, and service links into card groups', () => {
   const model = buildGuideViewModel(guideContent);
 
-  assert.deepEqual(
-    model.sections.map((section) => section.title),
-    [
-      LABELS.conferenceInfo,
-      LABELS.admissionInstructions,
-      LABELS.transportAccommodation,
-      LABELS.invoiceRefund
+  assert.equal(model.noticeCards.length, 4);
+  assert.equal(model.serviceCards.length, 3);
+  assert.ok(model.faqCards.length > 4);
+  assert.equal(model.noticeCards[0].title, guideContent.announcements[0].title);
+  assert.equal(model.serviceCards[0].title, guideContent.serviceLinks[0].title);
+  assert.equal(model.faqCards[0].cardType, 'faq');
+});
+
+test('buildGuideViewModel parses legacy FAQ blocks into faq cards and preserves preview assets', () => {
+  const model = buildGuideViewModel({
+    title: 'Guide',
+    subtitle: 'Legacy',
+    previewImages: [
+      '/assets/faq/faq-image-1.png',
+      '/assets/faq/faq-image-2.png'
+    ],
+    blocks: [
+      { blockKey: 'intro', type: 'text', text: '2026 FAQ' },
+      { blockKey: 'q1', type: 'text', text: 'Q: How do I enter?' },
+      { blockKey: 'a1', type: 'text', text: 'A: Show the QR ticket.' },
+      { blockKey: 'img1', type: 'image', src: '/assets/faq/faq-image-1.png', previewSrc: '/assets/faq/faq-image-1.png' },
+      { blockKey: 'q2', type: 'text', text: 'Q: Where is the venue?' },
+      { blockKey: 'a2', type: 'text', text: 'A: See the map card.' }
     ]
-  );
-  assert.equal(model.announcements.length, 4);
-  assert.ok(model.sections.every((section) => section.summary));
-  assert.ok(model.sections.every((section) => section.hasStructuredItems === true));
-  assert.ok(model.sections[0].items.some((item) => item.content.includes('上海影城·杜比厅')));
-  assert.ok(model.sections[1].items.some((item) => item.content.includes('润米商城')));
-  assert.ok(model.sections[1].items.some((item) => item.content.includes('活动开始前两周')));
-  assert.ok(model.sections[2].items.some((item) => item.content.includes('停车位较少')));
-  assert.ok(model.sections[2].items.some((item) => item.content.includes('午餐请同学们自行解决')));
-  assert.ok(model.sections[3].items.some((item) => item.content.includes('2026年5月8日')));
-  assert.ok(model.sections[3].items.some((item) => item.content.includes('活动结束后的14天内')));
-  assert.ok(model.serviceLinks.some((link) => link.content.includes('待补充')));
+  });
+
+  assert.equal(model.blocks.length, 6);
+  assert.deepEqual(model.previewImages, [
+    '/assets/faq/faq-image-1.png',
+    '/assets/faq/faq-image-2.png'
+  ]);
+  assert.equal(model.faqCards.length, 2);
+  assert.equal(model.faqCards[0].title, 'How do I enter?');
+  assert.ok(model.faqCards[0].content.includes('Show the QR ticket.'));
+  assert.equal(model.faqCards[0].imageUrl, '/assets/faq/faq-image-1.png');
 });

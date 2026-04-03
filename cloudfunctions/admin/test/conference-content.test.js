@@ -53,10 +53,24 @@ test('normalizeConferenceGuideItem trims empty draft fields', () => {
 
   assert.deepEqual(result, {
     moduleKey: 'arrival',
+    cardKey: 'arrival',
+    cardType: 'faq',
     title: '',
+    summary: '',
     content: '带好门票',
+    imageUrl: '',
     sort: 9,
-    status: 'draft'
+    status: 'draft',
+    badgeText: '',
+    isPinned: false,
+    isDefaultExpanded: false,
+    groupKey: 'faq',
+    contactName: '',
+    contactRole: '',
+    actionLabel: '',
+    address: '',
+    latitude: null,
+    longitude: null
   });
 });
 

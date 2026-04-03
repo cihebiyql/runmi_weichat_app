@@ -2,13 +2,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildWelfareViewModel } = require('../utils/welfare-view');
 
-test('open welfare card keeps claim button enabled', () => {
+test('open welfare card uses configured action text and keeps claim button enabled', () => {
   const model = buildWelfareViewModel({
-    items: [{ welfareKey: 'trial', title: '试学福利', isOpen: true, claimed: false }]
+    items: [{ welfareKey: 'trial', title: '试学福利', isOpen: true, claimed: false, actionText: '查看说明' }]
   });
 
   assert.equal(model.items[0].buttonState, 'claim');
-  assert.equal(model.items[0].buttonText, '立即领取');
+  assert.equal(model.items[0].buttonDisabled, false);
+  assert.equal(model.items[0].buttonText, '查看说明');
 });
 
 test('claimed welfare card becomes locked', () => {
@@ -20,13 +21,13 @@ test('claimed welfare card becomes locked', () => {
   assert.equal(model.items[0].buttonDisabled, true);
 });
 
-test('closed welfare card becomes pending and disabled', () => {
+test('closed welfare card uses configured pending text and stays disabled', () => {
   const model = buildWelfareViewModel({
-    items: [{ welfareKey: 'wechat', title: '企微入口', isOpen: false, claimed: false }]
+    items: [{ welfareKey: 'wechat', title: '企微入口', isOpen: false, claimed: false, pendingText: '联系小师妹' }]
   });
 
   assert.equal(model.items[0].buttonState, 'pending');
-  assert.equal(model.items[0].buttonText, '即将开放');
+  assert.equal(model.items[0].buttonText, '联系小师妹');
   assert.equal(model.items[0].buttonDisabled, true);
 });
 
