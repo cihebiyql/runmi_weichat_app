@@ -128,7 +128,9 @@ Page({
         if (pages && pages.length > 1) {
           wx.navigateBack();
         } else {
-          wx.switchTab({ url: '/pages/timeline/timeline' });
+          const app = getApp();
+          const targetUrl = app && app.getHomePageUrl ? app.getHomePageUrl() : '/pages/home/home';
+          wx.switchTab({ url: targetUrl });
         }
       }, 400);
     } catch (err) {
@@ -144,7 +146,9 @@ Page({
     if (pages && pages.length > 1) {
       wx.navigateBack();
     } else {
-      wx.switchTab({ url: '/pages/timeline/timeline' });
+      const app = getApp();
+      const targetUrl = app && app.getHomePageUrl ? app.getHomePageUrl() : '/pages/home/home';
+      wx.switchTab({ url: targetUrl });
     }
   }
 });

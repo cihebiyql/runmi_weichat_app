@@ -1,5 +1,9 @@
 const auth = require('./utils/auth');
 const analytics = require('./utils/analytics');
+const {
+  getHomeLaunchUrl,
+  normalizeHomeMode
+} = require('./utils/home-view');
 
 App({
   onLaunch() {
@@ -197,19 +201,24 @@ App({
   },
 
   redirectToHomeOnce(currentRoute) {
-    const config = this.globalData.appConfig;
-    if (!config || this.globalData.homeRedirected) return;
-
-    const map = {
-      timeline: 'pages/timeline/timeline',
-      member: 'pages/member/member'
-    };
-    const target = map[config.homeTab] || map.timeline;
-
-    this.globalData.homeRedirected = true;
-    if (currentRoute && currentRoute !== target) {
-      wx.switchTab({ url: `/${target}` });
+    const config = this.globalData.appConfig || this.defaultAppConfig();
+    const targetUrl = this.getHomePageUrl(config);
+    const normalizedRoute = String(currentRoute || '').replace(/^\//, '');
+    const normalizedTarget = String(targetUrl || '').replace(/^\//, '');
+    if (!normalizedTarget || normalizedRoute === normalizedTarget) {
+      return;
     }
+    wx.switchTab({ url: targetUrl });
+  },
+
+  getHomePageUrl(config = null) {
+    const nextConfig = config || this.globalData.appConfig || this.defaultAppConfig();
+    return getHomeLaunchUrl(nextConfig);
+  },
+
+  getHomeMode(config = null) {
+    const nextConfig = config || this.globalData.appConfig || this.defaultAppConfig();
+    return normalizeHomeMode(nextConfig.homeTab);
   },
   
   globalData: {
@@ -218,8 +227,7 @@ App({
     userInfo: null,
     userProfile: null,
     systemInfo: null,
-    appConfig: null,
-    homeRedirected: false
+    appConfig: null
   }
 });
 

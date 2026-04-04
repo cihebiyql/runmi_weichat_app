@@ -1,4 +1,5 @@
 const GUIDE_CARD_TYPE_OPTIONS = new Set(['map', 'notice', 'faq', 'service_qr']);
+const HOME_MODE_OPTIONS = new Set(['timeline', 'midyear']);
 
 function trimGuideText(value) {
   return String(value || '').trim();
@@ -131,8 +132,21 @@ function buildGuideListMeta(item = {}) {
   ];
 }
 
+function normalizeHomeModeValue(value) {
+  const normalized = trimGuideText(value);
+  return HOME_MODE_OPTIONS.has(normalized) ? normalized : 'timeline';
+}
+
+function buildHomeModeUpdatePayload(value) {
+  return {
+    homeTab: normalizeHomeModeValue(value)
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
+    normalizeHomeModeValue,
+    buildHomeModeUpdatePayload,
     serializeGuideFormPayload,
     buildGuideFormState,
     getGuideTypeFieldVisibility,
@@ -250,6 +264,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       }
     }
   });
+
+  const fillHomeModeForm = (appConfig) => {
+    $('conferenceHomeMode').value = normalizeHomeModeValue(appConfig && appConfig.homeTab);
+  };
 
   const fillHomeForm = (homeConfig) => {
     const entryConfig = homeConfig && homeConfig.entryConfig ? homeConfig.entryConfig : {};
@@ -587,8 +605,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   async function loadConferenceConsole() {
     setStatus('conferenceConsoleStatus', '加载中...', false);
     try {
-      const data = await bridge.adminCall('getConferenceConsoleData');
+      const [data, appConfig] = await Promise.all([
+        bridge.adminCall('getConferenceConsoleData'),
+        bridge.adminCall('getConfig')
+      ]);
       state.consoleData = data || {};
+      fillHomeModeForm(appConfig || {});
       fillHomeForm(state.consoleData.homeConfig || {});
       renderList('conferenceGuideList', state.consoleData.guides || [], 'guide');
       renderList('conferenceAnnouncementList', state.consoleData.announcements || [], 'announcement');
@@ -644,6 +666,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   async function saveHomeConfig() {
     setStatus('conferenceHomeStatus', '保存中...', false);
     try {
+      await bridge.adminCall('updateConfig', buildHomeModeUpdatePayload($('conferenceHomeMode').value));
       await bridge.adminCall('saveConferenceHomeConfig', { homeConfig: getHomePayload() });
       setStatus('conferenceHomeStatus', '首页配置已保存', false);
       await loadConferenceConsole();

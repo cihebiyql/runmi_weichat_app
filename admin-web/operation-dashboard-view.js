@@ -19,6 +19,7 @@
     if (cards.length === 0) {
       return '<div class="dashboard-empty">暂无数据</div>';
     }
+
     return cards.map((card) => {
       const hasCount = Object.prototype.hasOwnProperty.call(card || {}, 'count');
       return `

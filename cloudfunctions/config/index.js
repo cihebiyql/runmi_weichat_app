@@ -134,7 +134,7 @@ const sanitizeUpdate = (payload, currentConfig) => {
   if (!payload || typeof payload !== 'object') return update;
 
   if (typeof payload.homeTab === 'string') {
-    const allowed = ['timeline', 'chat', 'member'];
+    const allowed = ['timeline', 'chat', 'member', 'midyear'];
     if (allowed.includes(payload.homeTab)) {
       update.homeTab = payload.homeTab;
     }

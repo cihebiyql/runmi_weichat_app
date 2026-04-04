@@ -1,0 +1,66 @@
+<view wx:if="{{homeMode === 'midyear'}}" class="home-page">
+  <view class="home-hero">
+    <text class="home-eyebrow">{{viewModel.eyebrow}}</text>
+    <text class="home-title">{{viewModel.title}}</text>
+    <text class="home-subtitle">{{viewModel.subtitle}}</text>
+  </view>
+
+  <view
+    class="home-primary-card {{viewModel.primaryEntry.enabled === false ? 'is-disabled' : ''}}"
+    hover-class="home-card-hover"
+    hover-stay-time="80"
+    bindtap="onTapPrimaryEntry"
+  >
+    <view class="home-card-top">
+      <text class="home-card-step">01</text>
+      <text wx:if="{{viewModel.primaryEntry.badge}}" class="home-card-badge">{{viewModel.primaryEntry.badge}}</text>
+    </view>
+    <text class="home-card-title">{{viewModel.primaryEntry.title}}</text>
+    <text class="home-card-desc">{{viewModel.primaryEntry.description}}</text>
+    <view class="home-card-cta">
+      <text>{{viewModel.primaryEntry.ctaText}}</text>
+    </view>
+  </view>
+
+  <view class="home-secondary-grid">
+    <view
+      wx:for="{{viewModel.secondaryEntries}}"
+      wx:key="key"
+      class="home-secondary-card {{item.enabled === false ? 'is-disabled' : ''}}"
+      hover-class="home-card-hover"
+      hover-stay-time="80"
+      data-key="{{item.key}}"
+      bindtap="onTapSecondaryEntry"
+    >
+      <view class="home-card-top">
+        <text class="home-card-step">{{index + 2 < 10 ? '0' + (index + 2) : index + 2}}</text>
+        <text wx:if="{{item.badge}}" class="home-card-badge">{{item.badge}}</text>
+      </view>
+      <text class="home-card-title">{{item.title}}</text>
+      <text class="home-card-desc">{{item.description}}</text>
+      <view class="home-card-cta home-card-cta--secondary">
+        <text>{{item.ctaText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="home-service-card">
+    <text class="home-service-label">{{viewModel.serviceContact.label}}</text>
+    <text class="home-service-hint">{{viewModel.serviceContact.hint}}</text>
+  </view>
+
+  <view
+    class="home-banner"
+    hover-class="home-card-hover"
+    hover-stay-time="80"
+    bindtap="onTapMomentsBanner"
+  >
+    <view class="home-banner-copy">
+      <text class="home-banner-title">{{viewModel.momentsBanner.title}}</text>
+      <text class="home-banner-subtitle">{{viewModel.momentsBanner.subtitle}}</text>
+    </view>
+    <view class="home-banner-cta">
+      <text>{{viewModel.momentsBanner.ctaText}}</text>
+    </view>
+  </view>
+</view>

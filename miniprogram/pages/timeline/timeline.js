@@ -269,9 +269,6 @@ Page({
     if (!app || !app.loadAppConfig) return;
     const config = await app.loadAppConfig(force);
     this.applyConfig(config);
-    if (app.redirectToHomeOnce) {
-      app.redirectToHomeOnce(this.route);
-    }
     if (this.data.moduleEnabled && this.data.postsList.length === 0 && !this.data.loading) {
       this.loadPosts({ reset: true });
     }
@@ -684,7 +681,7 @@ Page({
       this.setData({ loadingMore: true });
     } else {
       wx.showLoading({
-        title: '閸旂姾娴囨稉?..',
+        title: '\u52a0\u8f7d\u4e2d...',
         mask: true
       });
       this.setData({ loading: true, offset: 0, hasMore: true });

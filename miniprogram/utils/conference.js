@@ -114,8 +114,16 @@ function claimWelfare(payload) {
   return localConference.claimWelfare(payload);
 }
 
-function getHomeData() {
-  return callConference('getHomeData');
+async function getHomeData() {
+  if (!canUseCloudCallFunction()) {
+    return localConference.getHomeData();
+  }
+
+  try {
+    return await callConference('getHomeData');
+  } catch (error) {
+    return localConference.getHomeData();
+  }
 }
 
 module.exports = {

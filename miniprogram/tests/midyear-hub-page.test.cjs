@@ -69,9 +69,10 @@ function assertEntryShape(entry) {
   assert.equal(typeof entry.url, 'string');
 }
 
-test('app keeps timeline as home page and registers the midyear hub route', () => {
+test('app registers the fixed home shell and keeps the midyear hub route', () => {
   const appJson = JSON.parse(fs.readFileSync(appJsonPath, 'utf8'));
-  assert.equal(appJson.entryPagePath, 'pages/timeline/timeline');
+  assert.equal(appJson.entryPagePath, 'pages/home/home');
+  assert.ok(appJson.pages.includes('pages/home/home'));
   assert.ok(appJson.pages.includes('pages/midyear-hub/midyear-hub'));
 });
 

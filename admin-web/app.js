@@ -10,13 +10,16 @@ const DEFAULT_TABBAR = {
   secondPagePath: '/pages/liurun/liurun'
 };
 
+DEFAULT_TABBAR.firstText = '朋友圈';
+DEFAULT_TABBAR.secondText = '知识红包';
+
 let cloudApp = null;
 let adminToken = localStorage.getItem('ADMIN_TOKEN') || '';
 let currentCoverConfig = { imageFileId: '', imageUrl: '' };
 let currentRedPacketConfig = { imageFileId: '', imageUrl: '' };
 let postMap = new Map();
 let postEditStateMap = new Map();
-let currentAdminView = 'moments';
+let currentAdminView = 'control';
 let adminViewRoutingBound = false;
 
 const $ = (id) => document.getElementById(id);
@@ -33,6 +36,7 @@ const ui = {
   loginPanel: $('loginPanel'),
   adminPanel: $('adminPanel'),
   tabs: Array.from(document.querySelectorAll('#adminViewTabs [data-view]')),
+  controlView: $('controlView'),
   momentsView: $('momentsView'),
   conferenceView: $('conferenceView'),
   loginStatus: $('loginStatus'),
@@ -60,7 +64,10 @@ const normalizeAdminViewHash = (hash) => {
   if (helper && typeof helper.normalizeAdminViewHash === 'function') {
     return helper.normalizeAdminViewHash(hash);
   }
-  return String(hash || '').trim().toLowerCase() === '#/conference' ? 'conference' : 'moments';
+  const raw = String(hash || '').trim().toLowerCase();
+  const match = raw.match(/^#\/([a-z0-9_-]+)$/);
+  const view = match ? match[1] : 'control';
+  return ['control', 'moments', 'conference'].includes(view) ? view : 'control';
 };
 
 const toAdminViewHash = (view) => {
@@ -68,17 +75,20 @@ const toAdminViewHash = (view) => {
   if (helper && typeof helper.toAdminViewHash === 'function') {
     return helper.toAdminViewHash(view);
   }
-  return view === 'conference' ? '#/conference' : '#/moments';
+  return `#/${normalizeAdminViewHash(`#/${view}`)}`;
 };
 
 const applyAdminView = (view, options = {}) => {
   const { notify = true } = options;
-  currentAdminView = view === 'conference' ? 'conference' : 'moments';
+  currentAdminView = ['control', 'moments', 'conference'].includes(view) ? view : 'control';
 
   ui.tabs.forEach((button) => {
     button.classList.toggle('is-active', button.dataset.view === currentAdminView);
   });
 
+  if (ui.controlView) {
+    ui.controlView.classList.toggle('hidden', currentAdminView !== 'control');
+  }
   if (ui.momentsView) {
     ui.momentsView.classList.toggle('hidden', currentAdminView !== 'moments');
   }
@@ -1153,7 +1163,15 @@ window.adminConsoleBridge = {
   setText,
   show,
   hide,
-  getCurrentAdminView: () => currentAdminView
+  getCurrentAdminView: () => currentAdminView,
+  setAdminView: (view) => {
+    const nextHash = toAdminViewHash(view);
+    if (window.location.hash === nextHash) {
+      applyAdminView(normalizeAdminViewHash(nextHash));
+      return;
+    }
+    window.location.hash = nextHash;
+  }
 };
 
 $('loginBtn').addEventListener('click', handleLogin);

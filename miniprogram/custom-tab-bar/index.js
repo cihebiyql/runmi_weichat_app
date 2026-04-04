@@ -1,5 +1,9 @@
 const DEFAULT_SECOND_PAGE = '/pages/liurun/liurun';
-const TAB_PAGES = new Set(['/pages/timeline/timeline', '/pages/liurun/liurun']);
+const {
+  getPrimaryHomeTab
+} = require('../utils/home-view');
+
+const TAB_PAGES = new Set(['/pages/home/home', '/pages/timeline/timeline', '/pages/liurun/liurun']);
 
 function normalizePagePath(path) {
   const raw = String(path || '').trim();
@@ -39,7 +43,7 @@ Component({
     selected: 0,
     list: [
       {
-        pagePath: '/pages/timeline/timeline',
+        pagePath: '/pages/home/home',
         text: '朋友圈',
         type: 'tab'
       },
@@ -70,15 +74,14 @@ Component({
       try {
         const config = await app.loadAppConfig(force);
         const tabBar = config && config.tabBar ? config.tabBar : {};
-        const rawFirstText = typeof tabBar.firstText === 'string' ? tabBar.firstText.trim() : '';
-        const firstText = rawFirstText && rawFirstText !== '刘润朋友圈' ? rawFirstText : '朋友圈';
+        const firstTab = getPrimaryHomeTab(config || {});
         const secondTab = buildSecondItem(tabBar);
 
         this.setData({
           list: [
             {
-              pagePath: '/pages/timeline/timeline',
-              text: firstText,
+              pagePath: firstTab.pagePath,
+              text: firstTab.text,
               type: 'tab'
             },
             secondTab
@@ -128,7 +131,7 @@ Component({
       if (item.type === 'miniprogram') {
         const appId = String(item.appId || '').trim();
         if (!appId) {
-          wx.showToast({ title: '未配置AppID', icon: 'none' });
+          wx.showToast({ title: '未配置 AppID', icon: 'none' });
           return;
         }
         wx.navigateToMiniProgram({

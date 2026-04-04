@@ -41,8 +41,7 @@ Page({
     },
     homeTabOptions: [
       { value: 'timeline', label: '朋友圈' },
-      { value: 'chat', label: 'AI' },
-      { value: 'member', label: '会员' }
+      { value: 'midyear', label: '年中大课' }
     ],
     homeTabIndex: 0
   },

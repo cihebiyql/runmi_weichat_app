@@ -293,7 +293,7 @@ const sanitizeUpdate = (payload, currentConfig) => {
   if (!payload || typeof payload !== 'object') return update;
 
   if (typeof payload.homeTab === 'string') {
-    const allowed = ['timeline', 'chat', 'member'];
+    const allowed = ['timeline', 'chat', 'member', 'midyear'];
     if (allowed.includes(payload.homeTab)) {
       update.homeTab = payload.homeTab;
     }
@@ -740,11 +740,15 @@ const getOperationDashboardDataAction = async (payload = {}) => {
 const saveConferenceHomeConfigAction = async (payload = {}) => {
   await ensureConferenceConsoleCollections();
   const nextHomeConfig = normalizeConferenceHomeConfig(payload.homeConfig || payload);
+  const {
+    _id: ignoredId,
+    ...homeConfigData
+  } = nextHomeConfig;
   const current = await readConferenceDoc(CONFERENCE_ADMIN_COLLECTIONS.homeConfig, 'main');
   const saved = await saveConferenceDoc({
     collectionName: CONFERENCE_ADMIN_COLLECTIONS.homeConfig,
     docId: 'main',
-    data: nextHomeConfig,
+    data: homeConfigData,
     current
   });
   return normalizeConferenceHomeConfig(saved);

@@ -133,6 +133,23 @@ function createFakeAdminDb({ pageSize = 2 } = {}) {
                   throw new Error('document not found');
                 }
                 return { data: clone(doc) };
+              },
+              async set({ data }) {
+                if (data && Object.prototype.hasOwnProperty.call(data, '_id')) {
+                  throw new Error('document.set:fail -501007 invalid parameters. 不能更新_id的值');
+                }
+                const docs = ensureCollection(name);
+                const index = docs.findIndex((item) => item._id === id);
+                const nextDoc = {
+                  _id: id,
+                  ...clone(data || {})
+                };
+                if (index >= 0) {
+                  docs[index] = nextDoc;
+                } else {
+                  docs.push(nextDoc);
+                }
+                return {};
               }
             };
           }
@@ -368,6 +385,48 @@ test('getConferenceConsoleData falls back when home config main doc uses cloudba
 
     assert.equal(result.code, 0, JSON.stringify(result));
     assert.ok(result.data.homeConfig);
+  } finally {
+    admin.restore();
+  }
+});
+
+test('saveConferenceHomeConfig omits _id from cloudbase set payload and persists successfully', async () => {
+  const fixture = createFakeAdminDb();
+  fixture.seed('admin_sessions', [
+    { _id: 'session-1', token: 'admin-token', username: 'admin', expiresAt: Date.now() + 60_000 }
+  ]);
+
+  const admin = loadAdminMain(fixture.db);
+
+  try {
+    const result = await admin.main({
+      action: 'saveConferenceHomeConfig',
+      adminToken: 'admin-token',
+      payload: {
+        homeConfig: {
+          headline: '年中大课',
+          noticeSummary: '首页切到大会模式',
+          entryConfig: {
+            guide: {
+              enabled: true,
+              badge: 'NEW'
+            }
+          }
+        }
+      }
+    });
+
+    assert.equal(result.code, 0, JSON.stringify(result));
+    assert.equal(result.data._id, 'main');
+    assert.equal(result.data.headline, '年中大课');
+    assert.equal(result.data.noticeSummary, '首页切到大会模式');
+    assert.equal(result.data.entryConfig.guide.badge, 'NEW');
+
+    const saved = await fixture.db.collection('conference_home_config').doc('main').get();
+    assert.equal(saved.data._id, 'main');
+    assert.equal(saved.data.headline, '年中大课');
+    assert.equal(saved.data.noticeSummary, '首页切到大会模式');
+    assert.equal(saved.data.entryConfig.guide.badge, 'NEW');
   } finally {
     admin.restore();
   }

@@ -15,9 +15,6 @@ Page({
     if (!app || !app.loadAppConfig) return;
     const config = await app.loadAppConfig(force);
     this.applyConfig(config);
-    if (app.redirectToHomeOnce) {
-      app.redirectToHomeOnce(this.route);
-    }
   },
 
   applyConfig(config) {
