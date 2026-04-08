@@ -63,6 +63,13 @@ test('poster page exposes a stable poster image path', () => {
     page.data.posterUrl,
     '/packagePoster/assets/posters/midyear-poster.jpg'
   );
+  assert.equal(
+    page.data.shareImageUrl,
+    '/assets/share/midyear-share-cover.jpg'
+  );
+  assert.equal(typeof page.onShareAppMessage, 'function');
+  assert.equal(typeof page.onShareTimeline, 'function');
+  assert.equal(typeof page.onAddToFavorites, 'function');
 });
 
 test('poster template renders the long image node', () => {

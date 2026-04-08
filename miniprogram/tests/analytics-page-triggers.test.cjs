@@ -99,11 +99,10 @@ test('auth submit emits auth_profile_completed after a successful save', async (
   assert.equal(trackCalls[0].eventKey, 'auth_profile_completed');
 });
 
-test('timeline and hub handlers emit conference entry events before navigation', () => {
+test('midyear hub handlers emit conference entry events before navigation', () => {
   const trackCalls = [];
   const analyticsStub = {
     EVENT_KEYS: {
-      CONFERENCE_ENTRY_CLICK: 'conference_entry_click',
       CONFERENCE_MIDYEAR_HUB_PAGE_SHOW: 'conference_midyear_hub_page_show',
       CONFERENCE_HUB_ENTRY_CLICK: 'conference_hub_entry_click'
     },
@@ -116,23 +115,18 @@ test('timeline and hub handlers emit conference entry events before navigation',
     navigateTo() {}
   };
 
-  const timelinePage = createPage('../pages/timeline/timeline', {
-    [require.resolve('../utils/analytics')]: analyticsStub
-  });
   const hubPage = createPage('../pages/midyear-hub/midyear-hub', {
     [require.resolve('../utils/analytics')]: analyticsStub
   });
 
-  timelinePage.onOpenMidyearHub();
   hubPage.onShow();
   hubPage.onTapPrimaryEntry();
 
   delete global.wx;
 
-  assert.equal(trackCalls[0].eventKey, 'conference_entry_click');
-  assert.equal(trackCalls[1].eventKey, 'conference_midyear_hub_page_show');
-  assert.equal(trackCalls[2].eventKey, 'conference_hub_entry_click');
-  assert.equal(trackCalls[2].payload.ext.targetPage, 'admission');
+  assert.equal(trackCalls[0].eventKey, 'conference_midyear_hub_page_show');
+  assert.equal(trackCalls[1].eventKey, 'conference_hub_entry_click');
+  assert.equal(trackCalls[1].payload.ext.targetPage, 'admission');
 });
 
 test('admission, guide, and welfare pages emit page show metrics and welfare CTA metrics', async (t) => {

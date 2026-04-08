@@ -1,6 +1,6 @@
 {
-  "libVersion": "latest",
-  "projectname": "",
+  "libVersion": "3.15.0",
+  "projectname": "liurun-midyear-course-upgrade",
   "condition": {},
   "setting": {
     "urlCheck": true,

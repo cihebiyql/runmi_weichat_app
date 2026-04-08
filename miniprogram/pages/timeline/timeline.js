@@ -1,5 +1,8 @@
-const analytics = require('../../utils/analytics');
 const { createShareHandlers, enablePageShareMenu } = require('../../utils/page-share');
+const {
+  HOME_MODE_MIDYEAR,
+  normalizeHomeMode
+} = require('../../utils/home-view');
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const TRAILING_ORIGINAL_RE = /(\s|\u3000)*\u539f\u56fe\s*$/;
@@ -235,11 +238,6 @@ Page({
       nickname: '刘润',
       signature: '进化岛创始人，和你一起见证进化的力量'
     },
-    midyearEntry: {
-      title: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe',
-      subtitle: '\u6211\u7684\u5165\u573a\u3001\u5927\u4f1a\u6307\u5357\u3001\u798f\u5229\u9886\u53d6',
-      ctaText: '\u8fdb\u5165\u4e13\u533a'
-    },
     postsList: []
   },
 
@@ -268,6 +266,9 @@ Page({
     const app = getApp();
     if (!app || !app.loadAppConfig) return;
     const config = await app.loadAppConfig(force);
+    this.updateTabBarSelection(
+      normalizeHomeMode(config && config.homeTab) === HOME_MODE_MIDYEAR ? 1 : 0
+    );
     this.applyConfig(config);
     if (this.data.moduleEnabled && this.data.postsList.length === 0 && !this.data.loading) {
       this.loadPosts({ reset: true });
@@ -806,24 +807,6 @@ Page({
   onLoad() {
     enablePageShareMenu();
     this.bootstrap();
-  },
-
-  onOpenMidyearHub() {
-    analytics.trackEvent(analytics.EVENT_KEYS.CONFERENCE_ENTRY_CLICK, {
-      scope: 'conference',
-      pageKey: 'timeline',
-      source: 'click'
-    });
-    wx.navigateTo({
-      url: '/pages/midyear-hub/midyear-hub',
-      fail: (err) => {
-        console.error('open midyear hub failed:', err);
-        wx.showToast({
-          title: '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5',
-          icon: 'none'
-        });
-      }
-    });
   },
 
   onOpenLiurunMiniApp() {

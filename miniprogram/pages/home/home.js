@@ -11,14 +11,15 @@ const {
   TIMELINE_HOME_URL
 } = require('../../utils/home-view');
 
-const OPEN_PAGE_FAIL_MESSAGE = '页面打开失败，请稍后重试';
-const DISABLED_ENTRY_MESSAGE = '当前入口暂未开放';
+const OPEN_PAGE_FAIL_MESSAGE = '\u9875\u9762\u6253\u5f00\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5';
+const DISABLED_ENTRY_MESSAGE = '\u5f53\u524d\u5165\u53e3\u6682\u672a\u5f00\u653e';
 
 const shareHandlers = createShareHandlers({
-  title: '刘润年中大课',
+  title: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe',
   path: '/pages/home/home',
-  favoritesTitle: '刘润年中大课',
-  favoritesDescription: '查看大会首页、入场信息、指南与福利入口'
+  imageUrl: '/assets/share/midyear-share-cover.jpg',
+  favoritesTitle: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe',
+  favoritesDescription: '\u67e5\u770b\u5927\u4f1a\u9996\u9875\u3001\u5165\u573a\u4fe1\u606f\u3001\u6307\u5357\u4e0e\u798f\u5229\u5165\u53e3'
 });
 
 function findSecondaryEntry(entries = [], key = '') {
@@ -63,7 +64,7 @@ Page({
     }
 
     if (typeof wx !== 'undefined' && wx && typeof wx.setNavigationBarTitle === 'function') {
-      wx.setNavigationBarTitle({ title: '刘润年中大课' });
+      wx.setNavigationBarTitle({ title: '\u5218\u6da6\u5e74\u4e2d\u5927\u8bfe' });
     }
 
     const homeData = await conference.getHomeData();
@@ -109,25 +110,6 @@ Page({
       ? event.currentTarget.dataset.key
       : '';
     this.openEntry(findSecondaryEntry(this.data.viewModel.secondaryEntries, key), 'secondary');
-  },
-
-  onTapMomentsBanner() {
-    const banner = this.data.viewModel.momentsBanner;
-    analytics.trackEvent(analytics.EVENT_KEYS.CONFERENCE_HOME_MOMENTS_BANNER_CLICK, {
-      scope: 'conference',
-      pageKey: 'home',
-      source: 'click',
-      ext: {
-        targetPage: 'timeline'
-      }
-    });
-
-    if (!banner || banner.url !== TIMELINE_HOME_URL) {
-      this.showOpenPageFailure();
-      return;
-    }
-
-    wx.switchTab({ url: TIMELINE_HOME_URL });
   },
 
   openEntry(entry, slot = 'secondary') {

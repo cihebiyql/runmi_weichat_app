@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>底部导航方案预览</title>
+  <style>
+    :root {
+      --page-bg: #efe5d6;
+      --paper: #fbf7f0;
+      --ink: #34281d;
+      --muted: #8f7d69;
+      --warm-line: rgba(129, 101, 65, 0.16);
+      --accent: #e28a62;
+      --blue: #2f76ff;
+      --blue-soft: #eef3ff;
+      --cream-shadow: 0 18px 42px rgba(66, 41, 19, 0.12);
+      --font-display: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
+      --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 232, 198, 0.88), transparent 26%),
+        linear-gradient(180deg, #f5ecdf 0%, #efe4d3 55%, #eadcca 100%);
+    }
+
+    .shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+      padding: 28px 32px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(255, 250, 242, 0.9), rgba(249, 241, 229, 0.82));
+      border: 1px solid var(--warm-line);
+      box-shadow: var(--cream-shadow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #9b6d49;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.14;
+      font-weight: 700;
+    }
+
+    .lead {
+      max-width: 920px;
+      margin: 14px 0 0;
+      font-size: 16px;
+      line-height: 1.8;
+      color: #6a5a48;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 28px;
+    }
+
+    .option {
+      padding: 22px;
+      border-radius: 30px;
+      background: rgba(255, 250, 243, 0.72);
+      border: 1px solid rgba(133, 102, 67, 0.18);
+      box-shadow: 0 14px 36px rgba(66, 41, 19, 0.08);
+    }
+
+    .option-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .option-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .option-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(226, 138, 98, 0.14);
+      color: #a7522d;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .option-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #786959;
+    }
+
+    .phone {
+      position: relative;
+      height: 760px;
+      border-radius: 38px;
+      padding: 20px 18px 118px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, var(--blue) 0 132px, #f4f0ea 132px 100%);
+      border: 10px solid #16100d;
+      box-shadow: 0 26px 58px rgba(46, 25, 8, 0.18);
+    }
+
+    .status-bar {
+      position: absolute;
+      inset: 0 0 auto;
+      padding: 20px 22px 0;
+      display: flex;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1d1712;
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-card,
+    .tile,
+    .footer-card {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 24px;
+      box-shadow: 0 14px 34px rgba(31, 45, 94, 0.12);
+    }
+
+    .hero-card {
+      padding: 18px 18px 20px;
+      min-height: 174px;
+    }
+
+    .step-row,
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--blue-soft);
+      color: #2d58d3;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 138, 96, 0.14);
+      color: #cb683b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card-title {
+      margin-top: 16px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #15202f;
+    }
+
+    .card-desc {
+      margin-top: 9px;
+      font-size: 14px;
+      line-height: 1.72;
+      color: #798395;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 14px;
+      min-width: 82px;
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: #34445b;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hero-card .cta {
+      background: linear-gradient(135deg, #2f76ff, #437dff);
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .tile {
+      padding: 18px;
+      min-height: 172px;
+    }
+
+    .footer-card {
+      margin-top: 16px;
+      padding: 18px 18px 20px;
+    }
+
+    .footer-label {
+      font-size: 14px;
+      color: #76695e;
+      margin-top: 8px;
+      line-height: 1.7;
+    }
+
+    .tabbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      gap: 12px;
+      padding: 10px 12px 16px;
+      border-radius: 28px;
+      backdrop-filter: blur(18px);
+    }
+
+    .tab {
+      flex: 1;
+      min-height: 54px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .option-a .tabbar {
+      background: rgba(255, 248, 239, 0.94);
+      border: 1px solid rgba(164, 131, 96, 0.18);
+      box-shadow: 0 -10px 28px rgba(68, 43, 19, 0.1);
+    }
+
+    .option-a .tab {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(201, 177, 144, 0.4);
+      color: #7f6a54;
+    }
+
+    .option-a .tab.active {
+      background: linear-gradient(135deg, #3c2d20, #66513c);
+      color: #fff3e6;
+      box-shadow: 0 10px 24px rgba(68, 43, 19, 0.18);
+    }
+
+    .option-b .tabbar {
+      background: linear-gradient(180deg, rgba(54, 41, 29, 0.97), rgba(35, 26, 19, 0.97));
+      border: 1px solid rgba(96, 74, 49, 0.34);
+      box-shadow: 0 -12px 30px rgba(29, 18, 10, 0.24);
+    }
+
+    .option-b .tab {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 240, 217, 0.08);
+      color: rgba(255, 239, 217, 0.72);
+    }
+
+    .option-b .tab.active {
+      background: linear-gradient(135deg, #b68a56, #8f663a);
+      border-color: rgba(255, 240, 219, 0.16);
+      color: #fff7eb;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .option-c .tabbar {
+      background: rgba(255, 249, 244, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 -14px 36px rgba(86, 62, 35, 0.12);
+    }
+
+    .option-c .tab {
+      background: rgba(255, 255, 255, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      color: #746554;
+    }
+
+    .option-c .tab.active {
+      background: linear-gradient(135deg, rgba(64, 49, 36, 0.9), rgba(95, 74, 54, 0.9));
+      color: #fff7eb;
+    }
+
+    .recommend {
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(123, 93, 59, 0.26);
+      font-size: 13px;
+      line-height: 1.7;
+      color: #7a6854;
+    }
+
+    .recommend strong {
+      color: #4c3927;
+    }
+
+    @media (max-width: 820px) {
+      .shell {
+        padding-inline: 16px;
+      }
+
+      .option {
+        padding: 16px;
+      }
+
+      .phone {
+        height: 724px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <span class="eyebrow">Bottom Navigation Preview</span>
+      <h1>年中大课 / 刘润朋友圈 底部导航视觉对比</h1>
+      <p class="lead">这个页面只看导航气质，不改业务结构。首页里已经按你的要求把“会务工作人员”和“进入刘润朋友圈”卡片视为可移除状态，朋友圈页里的“进入专区”也只作为待删内容处理。你只需要选底部导航最顺眼的一种。</p>
+    </section>
+
+    <section class="grid">
+      <article class="option option-a">
+        <div class="option-top">
+          <div class="option-title">A. 暖米白纸感</div>
+          <span class="option-tag">推荐</span>
+        </div>
+        <p class="option-desc">和现有奶油白卡片、暖橙标签最接近，像纸质目录页延伸出来的一条底部工具带，整体最稳。</p>
+        <div class="phone">
+          <div class="status-bar">刘润年中大课</div>
+          <div class="content">
+            <section class="hero-card">
+              <div class="step-row">
+                <span class="step">01</span>
+                <span class="badge">重要</span>
+              </div>
+              <div class="card-title">我的人场</div>
+              <div class="card-desc">票务与白名单查询</div>
+              <div class="cta">立即查看</div>
+            </section>
+
+            <section class="tiles">
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">02</span>
+                  <span class="badge">必看</span>
+                </div>
+                <div class="card-title">大会指南</div>
+                <div class="card-desc">日程、会场与公告</div>
+                <div class="cta">查看指南</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">03</span>
+                  <span class="badge">详情</span>
+                </div>
+                <div class="card-title">大会详情</div>
+                <div class="card-desc">课程定位、亮点与安排</div>
+                <div class="cta">查看详情</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">04</span>
+                  <span class="badge">限时</span>
+                </div>
+                <div class="card-title">福利领取</div>
+                <div class="card-desc">试学、资料与企微承接</div>
+                <div class="cta">查看福利</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">05</span>
+                  <span class="badge">资料</span>
+                </div>
+                <div class="card-title">领取大会资料</div>
+                <div class="card-desc">查看大会整长图与资料说明</div>
+                <div class="cta">领取资料</div>
+              </div>
+            </section>
+          </div>
+          <nav class="tabbar">
+            <div class="tab active">年中大课</div>
+            <div class="tab">刘润朋友圈</div>
+          </nav>
+        </div>
+        <div class="recommend"><strong>适配判断：</strong>最不冒险，也最像当前页面自然长出来的一部分。如果你要“统一但不突兀”，这一版最合适。</div>
+      </article>
+
+      <article class="option option-b">
+        <div class="option-top">
+          <div class="option-title">B. 深棕专刊条</div>
+          <span class="option-tag">更强烈</span>
+        </div>
+        <p class="option-desc">底部像一本杂志的目录压条，识别度很高，主题更集中，但视觉重量明显更重，存在“压住页面”的风险。</p>
+        <div class="phone">
+          <div class="status-bar">刘润年中大课</div>
+          <div class="content">
+            <section class="hero-card">
+              <div class="step-row">
+                <span class="step">01</span>
+                <span class="badge">重要</span>
+              </div>
+              <div class="card-title">我的人场</div>
+              <div class="card-desc">票务与白名单查询</div>
+              <div class="cta">立即查看</div>
+            </section>
+
+            <section class="tiles">
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">02</span>
+                  <span class="badge">必看</span>
+                </div>
+                <div class="card-title">大会指南</div>
+                <div class="card-desc">日程、会场与公告</div>
+                <div class="cta">查看指南</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">03</span>
+                  <span class="badge">详情</span>
+                </div>
+                <div class="card-title">大会详情</div>
+                <div class="card-desc">课程定位、亮点与安排</div>
+                <div class="cta">查看详情</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">04</span>
+                  <span class="badge">限时</span>
+                </div>
+                <div class="card-title">福利领取</div>
+                <div class="card-desc">试学、资料与企微承接</div>
+                <div class="cta">查看福利</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">05</span>
+                  <span class="badge">资料</span>
+                </div>
+                <div class="card-title">领取大会资料</div>
+                <div class="card-desc">查看大会整长图与资料说明</div>
+                <div class="cta">领取资料</div>
+              </div>
+            </section>
+          </div>
+          <nav class="tabbar">
+            <div class="tab active">年中大课</div>
+            <div class="tab">刘润朋友圈</div>
+          </nav>
+        </div>
+        <div class="recommend"><strong>适配判断：</strong>如果你想让底部导航更像一个“专刊切换器”，这版更有戏；但它比当前卡片语言重很多。</div>
+      </article>
+
+      <article class="option option-c">
+        <div class="option-top">
+          <div class="option-title">C. 奶油玻璃条</div>
+          <span class="option-tag">最轻</span>
+        </div>
+        <p class="option-desc">更轻盈，更像悬浮工具条，适合想减少存在感的底部导航。但它的质感会比页面主体更现代，风格差异稍大。</p>
+        <div class="phone">
+          <div class="status-bar">刘润年中大课</div>
+          <div class="content">
+            <section class="hero-card">
+              <div class="step-row">
+                <span class="step">01</span>
+                <span class="badge">重要</span>
+              </div>
+              <div class="card-title">我的人场</div>
+              <div class="card-desc">票务与白名单查询</div>
+              <div class="cta">立即查看</div>
+            </section>
+
+            <section class="tiles">
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">02</span>
+                  <span class="badge">必看</span>
+                </div>
+                <div class="card-title">大会指南</div>
+                <div class="card-desc">日程、会场与公告</div>
+                <div class="cta">查看指南</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">03</span>
+                  <span class="badge">详情</span>
+                </div>
+                <div class="card-title">大会详情</div>
+                <div class="card-desc">课程定位、亮点与安排</div>
+                <div class="cta">查看详情</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">04</span>
+                  <span class="badge">限时</span>
+                </div>
+                <div class="card-title">福利领取</div>
+                <div class="card-desc">试学、资料与企微承接</div>
+                <div class="cta">查看福利</div>
+              </div>
+              <div class="tile">
+                <div class="mini-row">
+                  <span class="step">05</span>
+                  <span class="badge">资料</span>
+                </div>
+                <div class="card-title">领取大会资料</div>
+                <div class="card-desc">查看大会整长图与资料说明</div>
+                <div class="cta">领取资料</div>
+              </div>
+            </section>
+          </div>
+          <nav class="tabbar">
+            <div class="tab active">年中大课</div>
+            <div class="tab">刘润朋友圈</div>
+          </nav>
+        </div>
+        <div class="recommend"><strong>适配判断：</strong>最轻，但会更像“现代应用浮层”，没有 A 和 B 那么贴当前页面的纸媒暖调。</div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

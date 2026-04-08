@@ -6,18 +6,6 @@
     signature="{{coverData.signature}}"
   ></cover>
 
-  <view class="midyear-entry-wrap">
-    <view class="midyear-entry-card" bindtap="onOpenMidyearHub">
-      <view class="midyear-entry-copy">
-        <text class="midyear-entry-title">{{midyearEntry.title}}</text>
-        <text class="midyear-entry-subtitle">{{midyearEntry.subtitle}}</text>
-      </view>
-      <view class="midyear-entry-cta">
-        <text class="midyear-entry-cta-text">{{midyearEntry.ctaText}}</text>
-      </view>
-    </view>
-  </view>
-
   <view wx:if="{{moduleEnabled}}" class="posts-surface">
     <view class="posts-container">
       <block wx:for="{{postsList}}" wx:key="id">

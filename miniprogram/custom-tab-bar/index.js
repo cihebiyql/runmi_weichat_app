@@ -1,58 +1,42 @@
-const DEFAULT_SECOND_PAGE = '/pages/liurun/liurun';
 const {
-  getPrimaryHomeTab
+  HOME_MODE_MIDYEAR,
+  HOME_SHELL_URL,
+  TIMELINE_HOME_URL,
+  normalizeHomeMode
 } = require('../utils/home-view');
 
-const TAB_PAGES = new Set(['/pages/home/home', '/pages/timeline/timeline', '/pages/liurun/liurun']);
+const FALLBACK_PAGE = TIMELINE_HOME_URL;
+const TAB_PAGES = new Set([HOME_SHELL_URL, TIMELINE_HOME_URL]);
 
 function normalizePagePath(path) {
   const raw = String(path || '').trim();
-  if (!raw) return DEFAULT_SECOND_PAGE;
+  if (!raw) return FALLBACK_PAGE;
   if (raw.startsWith('/')) return raw;
   return `/${raw}`;
 }
 
-function buildSecondItem(tabBar = {}) {
-  const secondType = ['webview', 'miniprogram', 'page'].includes(String(tabBar.secondType || ''))
-    ? String(tabBar.secondType)
-    : 'page';
-
-  const item = {
-    text: (typeof tabBar.secondText === 'string' && tabBar.secondText.trim()) ? tabBar.secondText.trim() : '知识红包',
-    type: secondType
+function buildTabList(config = {}) {
+  const homeMode = normalizeHomeMode(config.homeTab);
+  const midyearTab = {
+    pagePath: HOME_SHELL_URL,
+    text: '\u5e74\u4e2d\u5927\u8bfe',
+    type: 'tab'
+  };
+  const timelineTab = {
+    pagePath: TIMELINE_HOME_URL,
+    text: '\u5218\u6da6\u670b\u53cb\u5708',
+    type: 'tab'
   };
 
-  if (secondType === 'webview') {
-    item.url = String(tabBar.secondUrl || '').trim();
-    return item;
-  }
-
-  if (secondType === 'miniprogram') {
-    item.appId = String(tabBar.secondAppId || '').trim();
-    item.path = String(tabBar.secondPath || '').trim();
-    return item;
-  }
-
-  const secondPath = normalizePagePath(tabBar.secondPagePath || DEFAULT_SECOND_PAGE);
-  item.pagePath = secondPath === '/pages/chat/chat' ? DEFAULT_SECOND_PAGE : secondPath;
-  return item;
+  return homeMode === HOME_MODE_MIDYEAR
+    ? [midyearTab, timelineTab]
+    : [timelineTab, midyearTab];
 }
 
 Component({
   data: {
     selected: 0,
-    list: [
-      {
-        pagePath: '/pages/home/home',
-        text: '朋友圈',
-        type: 'tab'
-      },
-      {
-        pagePath: '/pages/liurun/liurun',
-        text: '知识红包',
-        type: 'page'
-      }
-    ]
+    list: buildTabList({ homeTab: 'timeline' })
   },
 
   lifetimes: {
@@ -69,23 +53,13 @@ Component({
 
   methods: {
     async refreshFromConfig(force = false) {
-      const app = getApp();
-      if (!app || !app.loadAppConfig) return;
+      const app = typeof getApp === 'function' ? getApp() : null;
+      if (!app || typeof app.loadAppConfig !== 'function') return;
+
       try {
         const config = await app.loadAppConfig(force);
-        const tabBar = config && config.tabBar ? config.tabBar : {};
-        const firstTab = getPrimaryHomeTab(config || {});
-        const secondTab = buildSecondItem(tabBar);
-
         this.setData({
-          list: [
-            {
-              pagePath: firstTab.pagePath,
-              text: firstTab.text,
-              type: 'tab'
-            },
-            secondTab
-          ]
+          list: buildTabList(config || {})
         });
       } catch (error) {
         // ignore config refresh errors
@@ -97,52 +71,21 @@ Component({
       const item = this.data.list[index];
       if (!item) return;
 
-      if (item.type === 'page' || item.type === 'tab') {
-        const targetPath = normalizePagePath(item.pagePath);
-        if (TAB_PAGES.has(targetPath)) {
-          if (index === this.data.selected) return;
-          wx.switchTab({ url: targetPath });
-          return;
-        }
-        wx.navigateTo({
-          url: targetPath,
-          fail: () => {
-            wx.showToast({ title: '跳转失败', icon: 'none' });
-          }
-        });
-        return;
-      }
+      const targetPath = normalizePagePath(item.pagePath);
+      if (!TAB_PAGES.has(targetPath)) return;
+      if (index === this.data.selected) return;
 
-      if (item.type === 'webview') {
-        const url = String(item.url || '').trim();
-        if (!url) {
-          wx.showToast({ title: '未配置链接', icon: 'none' });
-          return;
-        }
-        wx.navigateTo({
-          url: `/pages/webview/webview?url=${encodeURIComponent(url)}`,
-          fail: () => {
-            wx.showToast({ title: '跳转失败', icon: 'none' });
+      wx.switchTab({
+        url: targetPath,
+        fail: () => {
+          if (typeof wx !== 'undefined' && wx && typeof wx.showToast === 'function') {
+            wx.showToast({
+              title: '\u9875\u9762\u6253\u5f00\u5931\u8d25',
+              icon: 'none'
+            });
           }
-        });
-        return;
-      }
-
-      if (item.type === 'miniprogram') {
-        const appId = String(item.appId || '').trim();
-        if (!appId) {
-          wx.showToast({ title: '未配置 AppID', icon: 'none' });
-          return;
         }
-        wx.navigateToMiniProgram({
-          appId,
-          path: String(item.path || '').trim(),
-          envVersion: 'release',
-          fail: () => {
-            wx.showToast({ title: '跳转失败', icon: 'none' });
-          }
-        });
-      }
+      });
     }
   }
 });

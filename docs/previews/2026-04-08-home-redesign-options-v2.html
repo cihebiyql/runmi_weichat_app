@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刘润年中大课首页重设计预览</title>
+  <style>
+    :root {
+      --bg: #071225;
+      --panel: rgba(13, 29, 59, 0.72);
+      --panel-line: rgba(124, 177, 255, 0.16);
+      --paper: #f7f9fe;
+      --ink: #11203f;
+      --muted: #6b7a96;
+      --blue: #2f76ff;
+      --blue-deep: #0a3db0;
+      --cyan: #78d8ff;
+      --gold: #ffbe67;
+      --gold-soft: rgba(255, 190, 103, 0.18);
+      --white-soft: rgba(255, 255, 255, 0.84);
+      --shadow: 0 28px 70px rgba(4, 12, 27, 0.32);
+      --card-shadow: 0 18px 36px rgba(20, 49, 105, 0.12);
+      --radius-xl: 34px;
+      --radius-lg: 26px;
+      --radius-md: 20px;
+      --font-display: "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-body: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: #eaf2ff;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(80, 145, 255, 0.22), transparent 24%),
+        radial-gradient(circle at 86% 8%, rgba(73, 220, 255, 0.14), transparent 22%),
+        linear-gradient(180deg, #061121 0%, #0a1630 44%, #09101e 100%);
+    }
+
+    .shell {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+
+    .hero {
+      padding: 26px 28px;
+      border-radius: 30px;
+      background: var(--panel);
+      border: 1px solid var(--panel-line);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #95c8ff;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: rgba(149, 200, 255, 0.6);
+    }
+
+    h1 {
+      margin: 14px 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      max-width: 920px;
+      margin: 14px 0 0;
+      font-size: 16px;
+      line-height: 1.8;
+      color: rgba(234, 242, 255, 0.74);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 26px;
+      margin-top: 28px;
+    }
+
+    .option {
+      border-radius: 30px;
+      background: rgba(9, 20, 40, 0.62);
+      border: 1px solid rgba(126, 177, 255, 0.14);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .option-head {
+      padding: 22px 22px 14px;
+    }
+
+    .option-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .option-title {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .option-tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #0f234b;
+      background: linear-gradient(135deg, #dff3ff, #8ed4ff);
+    }
+
+    .option-desc {
+      margin: 10px 0 0;
+      color: rgba(231, 240, 255, 0.72);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .phone-wrap {
+      padding: 0 18px 18px;
+    }
+
+    .phone {
+      position: relative;
+      min-height: 810px;
+      border-radius: 42px;
+      overflow: hidden;
+      border: 10px solid #161616;
+      background: #f3f6fd;
+      box-shadow: 0 26px 70px rgba(3, 11, 24, 0.42);
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 168px;
+      height: 32px;
+      transform: translateX(-50%);
+      border-radius: 0 0 18px 18px;
+      background: #050505;
+      z-index: 4;
+    }
+
+    .status {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #101010;
+      z-index: 4;
+    }
+
+    .nav {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 48px 18px 12px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #454545;
+      pointer-events: none;
+    }
+
+    .nav-dots {
+      margin-left: auto;
+      width: 76px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 39, 82, 0.12);
+      background: rgba(255, 255, 255, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #0f274f;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(15, 39, 82, 0.06);
+    }
+
+    .screen {
+      position: relative;
+      min-height: 714px;
+      padding: 18px 16px 126px;
+    }
+
+    .hero-banner {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      margin-top: 14px;
+      font-size: 30px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      white-space: pre-line;
+    }
+
+    .hero-subtitle {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.72;
+      color: rgba(255, 255, 255, 0.82);
+      max-width: 260px;
+    }
+
+    .hero-meta {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .primary-card,
+    .tile {
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: var(--card-shadow);
+    }
+
+    .primary-card {
+      position: relative;
+      margin-top: -38px;
+      padding: 22px 20px 20px;
+      border-radius: 28px;
+      z-index: 2;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card-title {
+      margin-top: 14px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.28;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 16px;
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .tile {
+      min-height: 176px;
+      padding: 18px 16px 16px;
+      border-radius: 24px;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 28px;
+      z-index: 3;
+    }
+
+    .nav-item {
+      min-height: 54px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .nav-home-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      width: 126px;
+      height: 4px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 4;
+    }
+
+    .option-a .screen {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(144, 208, 255, 0.28), transparent 24%),
+        linear-gradient(180deg, #0a46bf 0%, #2876ff 28%, #eef4ff 28%, #eef4ff 100%);
+    }
+
+    .option-a .hero-banner {
+      padding: 22px 18px 64px;
+      background:
+        radial-gradient(circle at 86% 16%, rgba(120, 216, 255, 0.35), transparent 18%),
+        linear-gradient(135deg, #07308a 0%, #1360f2 52%, #2aa7ff 100%);
+    }
+
+    .option-a .hero-kicker,
+    .option-a .meta-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #dff0ff;
+    }
+
+    .option-a .step {
+      color: #245ce0;
+      background: #edf4ff;
+    }
+
+    .option-a .badge {
+      background: rgba(255, 138, 96, 0.14);
+      color: #d5683a;
+    }
+
+    .option-a .cta {
+      background: linear-gradient(135deg, #2f76ff, #5595ff);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(47, 118, 255, 0.24);
+    }
+
+    .option-a .bottom-nav {
+      background: linear-gradient(180deg, rgba(10, 61, 176, 0.96), rgba(36, 112, 255, 0.94));
+      box-shadow: 0 -12px 28px rgba(15, 58, 155, 0.22);
+    }
+
+    .option-a .nav-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(210, 231, 255, 0.16);
+      color: rgba(255, 255, 255, 0.76);
+    }
+
+    .option-a .nav-item.is-active {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(9, 44, 122, 0.24);
+    }
+
+    .option-b .screen {
+      background:
+        radial-gradient(circle at 16% 12%, rgba(255, 205, 125, 0.24), transparent 22%),
+        linear-gradient(180deg, #0a1f4d 0%, #103877 24%, #f6f8fd 24%, #f6f8fd 100%);
+    }
+
+    .option-b .hero-banner {
+      padding: 24px 18px 68px;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(255, 205, 125, 0.34), transparent 14%),
+        linear-gradient(135deg, #081936 0%, #0f3b87 52%, #136be4 100%);
+    }
+
+    .option-b .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: auto -48px -48px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 190, 103, 0.22);
+      opacity: 0.9;
+    }
+
+    .option-b .hero-kicker {
+      background: rgba(255, 190, 103, 0.16);
+      border: 1px solid rgba(255, 190, 103, 0.28);
+      color: #ffe9bf;
+    }
+
+    .option-b .meta-pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f7fbff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .option-b .primary-card {
+      border: 1px solid rgba(20, 49, 105, 0.08);
+    }
+
+    .option-b .step {
+      color: #8a5f18;
+      background: linear-gradient(135deg, #fff2d6, #ffe0a9);
+    }
+
+    .option-b .badge {
+      background: var(--gold-soft);
+      color: #b26d14;
+    }
+
+    .option-b .cta {
+      background: linear-gradient(135deg, #0f2f68, #1b59bf);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(15, 47, 104, 0.24);
+    }
+
+    .option-b .bottom-nav {
+      background: linear-gradient(180deg, rgba(10, 28, 70, 0.98), rgba(16, 56, 119, 0.96));
+      border: 1px solid rgba(255, 190, 103, 0.16);
+      box-shadow: 0 -14px 30px rgba(8, 23, 55, 0.34);
+    }
+
+    .option-b .nav-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 241, 215, 0.74);
+    }
+
+    .option-b .nav-item.is-active {
+      background: linear-gradient(135deg, #ffcb7b, #e79a27);
+      color: #0d234a;
+      box-shadow: 0 10px 22px rgba(231, 154, 39, 0.24);
+    }
+
+    .option-c .screen {
+      background:
+        linear-gradient(180deg, #0a4ed4 0%, #2777ff 19%, #eef4ff 19%, #eef4ff 100%);
+    }
+
+    .option-c .hero-banner {
+      padding: 20px 18px 72px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03)),
+        linear-gradient(135deg, #0d4bd2 0%, #2d8dff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+    }
+
+    .option-c .hero-kicker,
+    .option-c .meta-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #edf6ff;
+    }
+
+    .option-c .primary-card,
+    .option-c .tile {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(12px);
+    }
+
+    .option-c .step {
+      color: #245ce0;
+      background: rgba(47, 118, 255, 0.1);
+    }
+
+    .option-c .badge {
+      background: rgba(255, 138, 96, 0.12);
+      color: #d5683a;
+    }
+
+    .option-c .cta {
+      background: rgba(11, 33, 78, 0.88);
+      color: #ffffff;
+    }
+
+    .option-c .bottom-nav {
+      background: rgba(11, 54, 146, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 -12px 28px rgba(9, 34, 88, 0.2);
+    }
+
+    .option-c .nav-item {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .option-c .nav-item.is-active {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .summary {
+      padding: 0 22px 22px;
+      color: rgba(231, 240, 255, 0.76);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .summary strong {
+      color: #ffffff;
+    }
+
+    .note {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 24px;
+      background: rgba(9, 20, 40, 0.54);
+      border: 1px solid rgba(126, 177, 255, 0.12);
+      color: rgba(231, 240, 255, 0.74);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        padding-inline: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        min-height: 780px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Home Redesign Preview</div>
+      <h1>刘润年中大课首页重设计对比</h1>
+      <p class="lead">
+        这次先只看视觉方向，不改业务结构。重点比较三件事：首页头图有没有气势、卡片层级是否更干净、底部导航和整页是否统一。
+        你看完后直接在终端回复 A / B / C，或者说“基于 A 再改”也可以。
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="option option-a">
+        <div class="option-head">
+          <div class="option-topline">
+            <div class="option-title">A. 蓝色大会主视觉</div>
+            <div class="option-tag">推荐</div>
+          </div>
+          <p class="option-desc">更像正式大会首页。头图有势能，下面卡片继续走干净的会务信息风，底部导航和头图完全同色系。</p>
+        </div>
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="status">
+              <span>12:14</span>
+              <span>5G</span>
+            </div>
+            <div class="nav">
+              <div class="nav-title">刘润年中大课</div>
+              <div class="nav-dots">
+                <span>•••</span>
+                <span>◎</span>
+              </div>
+            </div>
+            <div class="screen">
+              <section class="hero-banner">
+                <div class="hero-copy">
+                  <div class="hero-kicker">MIDYEAR 2026</div>
+                  <div class="hero-title">刘润年中大课</div>
+                  <div class="hero-subtitle">先确认入场信息，再查看大会指南、大会详情与福利领取。</div>
+                  <div class="hero-meta">
+                    <div class="meta-pill">线下大会</div>
+                    <div class="meta-pill">上海会场</div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="primary-card">
+                <div class="card-head">
+                  <div class="step">01</div>
+                  <div class="badge">重要</div>
+                </div>
+                <div class="card-title">我的人场</div>
+                <div class="card-desc">票务名单、报名状态与入场信息查询</div>
+                <div class="cta">立即查看</div>
+              </section>
+
+              <section class="tiles">
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">02</div>
+                    <div class="badge">必看</div>
+                  </div>
+                  <div class="card-title">大会指南</div>
+                  <div class="card-desc">日程、地图、会务公告</div>
+                  <div class="cta">查看指南</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">03</div>
+                    <div class="badge">详情</div>
+                  </div>
+                  <div class="card-title">大会详情</div>
+                  <div class="card-desc">课程定位、讲师与亮点</div>
+                  <div class="cta">查看详情</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">04</div>
+                    <div class="badge">限时</div>
+                  </div>
+                  <div class="card-title">福利领取</div>
+                  <div class="card-desc">试学、资料与会后承接</div>
+                  <div class="cta">查看福利</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">05</div>
+                    <div class="badge">资料</div>
+                  </div>
+                  <div class="card-title">领取大会资料</div>
+                  <div class="card-desc">长图详情与资料说明入口</div>
+                  <div class="cta">领取资料</div>
+                </article>
+              </section>
+
+              <nav class="bottom-nav">
+                <div class="nav-item is-active">年中大课</div>
+                <div class="nav-item">刘润朋友圈</div>
+              </nav>
+              <div class="nav-home-indicator"></div>
+            </div>
+          </div>
+        </div>
+        <div class="summary"><strong>适合：</strong>想要“像正式大会产品”，同时又不想太花。它比现在强很多，但不会离当前结构太远。</div>
+      </article>
+
+      <article class="option option-b">
+        <div class="option-head">
+          <div class="option-topline">
+            <div class="option-title">B. 蓝金专刊感</div>
+            <div class="option-tag">更高级</div>
+          </div>
+          <p class="option-desc">蓝底里混一点金色，像发布会邀请函或专刊首页。气质更贵，但比 A 更重，也更强调“大会”而不是“小程序工具”。</p>
+        </div>
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="status">
+              <span>12:14</span>
+              <span>5G</span>
+            </div>
+            <div class="nav">
+              <div class="nav-title">刘润年中大课</div>
+              <div class="nav-dots">
+                <span>•••</span>
+                <span>◎</span>
+              </div>
+            </div>
+            <div class="screen">
+              <section class="hero-banner">
+                <div class="hero-copy">
+                  <div class="hero-kicker">SPECIAL ISSUE</div>
+                  <div class="hero-title">刘润年中大课</div>
+                  <div class="hero-subtitle">进化的力量 2026。先看入场与会务，再进入课程详情与福利资料。</div>
+                  <div class="hero-meta">
+                    <div class="meta-pill">年中大会</div>
+                    <div class="meta-pill">主会场</div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="primary-card">
+                <div class="card-head">
+                  <div class="step">01</div>
+                  <div class="badge">重要</div>
+                </div>
+                <div class="card-title">我的人场</div>
+                <div class="card-desc">我的报名、座位与签到路径</div>
+                <div class="cta">立即查看</div>
+              </section>
+
+              <section class="tiles">
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">02</div>
+                    <div class="badge">必看</div>
+                  </div>
+                  <div class="card-title">大会指南</div>
+                  <div class="card-desc">会场、动线与事项说明</div>
+                  <div class="cta">查看指南</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">03</div>
+                    <div class="badge">详情</div>
+                  </div>
+                  <div class="card-title">大会详情</div>
+                  <div class="card-desc">主题、讲师和课程结构</div>
+                  <div class="cta">查看详情</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">04</div>
+                    <div class="badge">限时</div>
+                  </div>
+                  <div class="card-title">福利领取</div>
+                  <div class="card-desc">课后资源与权益入口</div>
+                  <div class="cta">查看福利</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">05</div>
+                    <div class="badge">资料</div>
+                  </div>
+                  <div class="card-title">领取大会资料</div>
+                  <div class="card-desc">长图详情和资料下载说明</div>
+                  <div class="cta">领取资料</div>
+                </article>
+              </section>
+
+              <nav class="bottom-nav">
+                <div class="nav-item is-active">年中大课</div>
+                <div class="nav-item">刘润朋友圈</div>
+              </nav>
+              <div class="nav-home-indicator"></div>
+            </div>
+          </div>
+        </div>
+        <div class="summary"><strong>适合：</strong>如果你要明显更“高级”一点的场子感，这个会更到位；但它比 A 更像活动主视觉，而不是日常工具页。</div>
+      </article>
+
+      <article class="option option-c">
+        <div class="option-head">
+          <div class="option-topline">
+            <div class="option-title">C. 玻璃蓝应用感</div>
+            <div class="option-tag">更轻盈</div>
+          </div>
+          <p class="option-desc">头图和卡片都更通透，底部像高级应用浮层。整体会更“产品化”，但大会仪式感弱一些。</p>
+        </div>
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="status">
+              <span>12:14</span>
+              <span>5G</span>
+            </div>
+            <div class="nav">
+              <div class="nav-title">刘润年中大课</div>
+              <div class="nav-dots">
+                <span>•••</span>
+                <span>◎</span>
+              </div>
+            </div>
+            <div class="screen">
+              <section class="hero-banner">
+                <div class="hero-copy">
+                  <div class="hero-kicker">MIDYEAR COURSE</div>
+                  <div class="hero-title">刘润年中大课</div>
+                  <div class="hero-subtitle">以更轻的方式承载会务信息，强调导航效率和内容整洁度。</div>
+                  <div class="hero-meta">
+                    <div class="meta-pill">蓝色主题</div>
+                    <div class="meta-pill">效率入口</div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="primary-card">
+                <div class="card-head">
+                  <div class="step">01</div>
+                  <div class="badge">重要</div>
+                </div>
+                <div class="card-title">我的人场</div>
+                <div class="card-desc">票务名单、签到信息与座位确认</div>
+                <div class="cta">立即查看</div>
+              </section>
+
+              <section class="tiles">
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">02</div>
+                    <div class="badge">必看</div>
+                  </div>
+                  <div class="card-title">大会指南</div>
+                  <div class="card-desc">动线、公告和地图</div>
+                  <div class="cta">查看指南</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">03</div>
+                    <div class="badge">详情</div>
+                  </div>
+                  <div class="card-title">大会详情</div>
+                  <div class="card-desc">主题、定位与讲师</div>
+                  <div class="cta">查看详情</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">04</div>
+                    <div class="badge">限时</div>
+                  </div>
+                  <div class="card-title">福利领取</div>
+                  <div class="card-desc">试学和资料领取</div>
+                  <div class="cta">查看福利</div>
+                </article>
+                <article class="tile">
+                  <div class="card-head">
+                    <div class="step">05</div>
+                    <div class="badge">资料</div>
+                  </div>
+                  <div class="card-title">领取大会资料</div>
+                  <div class="card-desc">长图详情与资料说明</div>
+                  <div class="cta">领取资料</div>
+                </article>
+              </section>
+
+              <nav class="bottom-nav">
+                <div class="nav-item is-active">年中大课</div>
+                <div class="nav-item">刘润朋友圈</div>
+              </nav>
+              <div class="nav-home-indicator"></div>
+            </div>
+          </div>
+        </div>
+        <div class="summary"><strong>适合：</strong>如果你更想要“现代产品感”而不是“大会场子感”，这个更干净；但它没有 A 和 B 那么有活动气氛。</div>
+      </article>
+    </section>
+
+    <section class="note">
+      建议优先在 A 和 B 里选。A 更稳，后续落到小程序成本也更低；B 更出片，但要连卡片按钮、标签和一些细节一起配套调整，不然容易头重脚轻。
+    </section>
+  </main>
+</body>
+</html>

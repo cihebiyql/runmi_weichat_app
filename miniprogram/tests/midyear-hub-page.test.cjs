@@ -106,13 +106,6 @@ test('midyear hub exposes the expected entry data', () => {
         url: '/pages/guide/guide'
       },
       {
-        title: '\u798f\u5229\u9886\u53d6',
-        description:
-          '\u67e5\u770b\u4f1a\u540e\u8d44\u6599\u3001\u670d\u52a1\u652f\u6301\u3001\u8bd5\u5b66\u5165\u53e3\u4e0e\u540e\u7eed\u627f\u63a5',
-        ctaText: '\u67e5\u770b\u798f\u5229',
-        url: '/pages/welfare/welfare'
-      },
-      {
         title: '\u5927\u4f1a\u8be6\u60c5',
         description:
           '\u67e5\u770b\u8bfe\u7a0b\u5b9a\u4f4d\u3001\u8bb2\u5e08\u4ecb\u7ecd\u3001\u4eae\u70b9\u4e0e\u5927\u4f1a\u5b89\u6392',
@@ -120,9 +113,16 @@ test('midyear hub exposes the expected entry data', () => {
         url: '/pages/midyear-detail/midyear-detail'
       },
       {
-        title: '\u957f\u56fe\u8be6\u60c5',
-        description: '\u67e5\u770b\u5b8c\u6574\u5927\u4f1a\u6d77\u62a5\u957f\u56fe',
-        ctaText: '\u67e5\u770b\u957f\u56fe',
+        title: '\u798f\u5229\u9886\u53d6',
+        description:
+          '\u67e5\u770b\u4f1a\u540e\u8d44\u6599\u3001\u670d\u52a1\u652f\u6301\u3001\u8bd5\u5b66\u5165\u53e3\u4e0e\u540e\u7eed\u627f\u63a5',
+        ctaText: '\u67e5\u770b\u798f\u5229',
+        url: '/pages/welfare/welfare'
+      },
+      {
+        title: '\u9886\u53d6\u5927\u4f1a\u8d44\u6599',
+        description: '\u67e5\u770b\u5927\u4f1a\u5b8c\u6574\u957f\u56fe\u4e0e\u8d44\u6599\u9886\u53d6\u8bf4\u660e',
+        ctaText: '\u9886\u53d6\u8d44\u6599',
         url: '/packagePoster/midyear-poster/midyear-poster'
       }
     ]
